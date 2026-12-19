@@ -107,8 +107,9 @@ than a static/temporal cadence split:
 
 The `box_office` pipeline appends a full-catalogue OMDb snapshot on every run
 (no completion or cursor logic); "final box office" is the latest snapshot per
-film, derived downstream in dbt. The `violence_gore_summary` pipeline sends
-one Mistral Conversations API request (with the `web_search` tool) per movie.
+film, derived downstream in dbt. The `violence_gore_summary` pipeline attempts
+at most 100 ID-ordered catalogue records per run, rotating through the catalogue
+and stopping after one pass until an explicit state reset.
 
 > **Run order on a fresh warehouse:** `movie_catalogue` is written only by the
 > `tmdb_catalogue` pipeline. The `box_office` and `violence_gore_summary`
@@ -122,7 +123,7 @@ one Mistral Conversations API request (with the `web_search` tool) per movie.
 |---|---|---|
 | TMDB catalogue (25 pages, 500 movies) | 25 | Discover endpoint only |
 | OMDb box office (~1,061 movies) | ~1,061 | One request per movie — roughly one day's 1,000/day free tier quota |
-| Mistral violence/gore summary | ~1,061 | One conversation per movie; web search billed per use |
+| Mistral violence/gore summary | ≤100 | One conversation per attempted record; web search billed per use. Rotation stops after one catalogue pass until explicit reset |
 
 The TMDB catalogue pipeline paginates the discover endpoint once and merges
 the results into `movie_catalogue`. The OMDb box-office pipeline fetches the
@@ -134,8 +135,9 @@ full catalogue on every run, so it is triggered manually to stay within the
 ## Data Tables
 
 All tables sit in the `dlt_raw` schema. The catalogue uses merge disposition
-(upsert); the snapshot and analysis tables use append (one row per movie per
-run), enabling time-series analysis.
+(upsert); the snapshot and analysis tables use append, enabling time-series
+analysis. Analysis runs yield one row per successfully summarised movie in each
+batch of at most 100 attempted records.
 
 ### Source: TMDB
 
@@ -187,11 +189,11 @@ One row per matched movie per pipeline run. Aggregated review scores and box-off
 
 ### Source: Mistral
 
-API: `https://api.mistral.ai/v1` · Conversations API with the `web_search` tool · One conversation per movie
+API: `https://api.mistral.ai/v1` · Conversations API with the `web_search` tool · One conversation per attempted movie
 
 #### `dlt_raw.violence_gore_summary`
 
-One row per movie per pipeline run. Concise violence/gore summary generated via web search.
+One row per successfully summarised movie in each rotating batch (at most 100 attempted records per run). Concise violence/gore summary generated via web search; completed rotation appends nothing until reset.
 
 | Column | Type | Description |
 |---|---|---|

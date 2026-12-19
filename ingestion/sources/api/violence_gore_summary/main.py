@@ -1,16 +1,31 @@
 """
 dlt source for concise violence/gore summaries via the Mistral Conversations API.
 
-For every movie in ``movie_catalogue``, starts a Mistral conversation with
-the server-side ``web_search`` tool enabled and asks for a concise violence
-and gore summary based on web research. The final assistant message is
-stored together with tool-reference citations as provenance. Severity and
+For each attempted movie in ID-ordered rotating batches, starts a Mistral
+conversation with the server-side ``web_search`` tool enabled and asks for a
+concise violence and gore summary based on web research. The final assistant
+message is stored together with tool-reference citations as provenance. Severity and
 frequency classification is deliberately left to downstream warehouse
 modeling; the prompt requests only descriptive summary text.
 
 ``web_search`` is only available on the Conversations/Agents API
-(``/v1/conversations``), not in chat completions. Each run re-analyses the
-full catalogue (no skip logic); ``scraped_at`` marks the snapshot.
+(``/v1/conversations``), not in chat completions. ``scraped_at`` marks the
+snapshot.
+
+Rotation
+--------
+Each run attempts **at most** ``BATCH_SIZE`` (100) catalogue records — one
+Mistral conversation per attempted record — selecting records after the
+last attempted id from persistent dlt resource state. The first run starts
+at the lowest id; consecutive runs process subsequent batches and the final
+batch may contain fewer than 100 records. Caught ``requests.RequestException``
+failures are logged and still count as attempts, so persistent API failures
+cannot stall the rotation; unexpected exceptions during resource iteration
+propagate before ``advance_rotation`` is called. Once every catalogue record has been
+attempted the rotation is complete: later runs yield no rows and make no
+Mistral requests until the rotation state is explicitly reset (there is no
+automatic wrap-around). See ``ingestion/README.md`` for the operator reset
+procedure and the catalogue-change and replace-disposition interactions.
 
 Secrets
 -------
@@ -31,11 +46,16 @@ from typing import Iterator, TypedDict
 import dlt
 import requests
 
-from ingestion.sources.api.omdb.main import read_movie_catalogue
+from ingestion.sources.api.omdb.main import (
+    MovieCatalogueRecord,
+    read_movie_catalogue,
+)
 
 REQUEST_DELAY = 0.5  # Delay between API requests to avoid rate limiting
 DEFAULT_MODEL = "mistral-medium-latest"
 CONVERSATIONS_PATH = "/conversations"
+BATCH_SIZE = 100  # Maximum catalogue records attempted per run
+ROTATION_STATE_KEY = "rotation"
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +93,18 @@ class SummaryResult(TypedDict):
     summary: str
     citations: list[Citation]
     scraped_at: datetime
+
+
+class RotationState(TypedDict, total=False):
+    """Persistent rotation progress kept in the dlt resource state.
+
+    ``last_attempted_id`` is the highest catalogue id attempted so far
+    (absent before the first attempt); ``complete`` is set once every
+    catalogue record visible to a run has been attempted.
+    """
+
+    last_attempted_id: int
+    complete: bool
 
 
 INSTRUCTIONS = (
@@ -215,6 +247,66 @@ def parse_message_content(content: str | list[ContentChunk]) -> ParsedSummary:
     return {"summary": "".join(summary_chunks), "citations": citations}
 
 
+def select_rotation_batch(
+    movies: list[MovieCatalogueRecord],
+    last_attempted_id: int | None,
+) -> list[MovieCatalogueRecord]:
+    """
+    Select the next rotation batch from the catalogue.
+
+    Records whose ``id`` is greater than ``last_attempted_id`` are taken in
+    catalogue order (``id`` ascending, the ``read_movie_catalogue``
+    contract), capped at ``BATCH_SIZE``. ``None`` selects from the lowest
+    id.
+
+    Parameters
+    ----------
+    movies : list[MovieCatalogueRecord]
+        Catalogue records ordered by ``id`` ascending.
+    last_attempted_id : int or None
+        Highest catalogue ``id`` attempted by a previous run; ``None``
+        before the first attempt.
+
+    Returns
+    -------
+    list[MovieCatalogueRecord]
+        The next batch of at most ``BATCH_SIZE`` records; empty when every
+        catalogue record has already been attempted.
+    """
+    return [
+        movie
+        for movie in movies
+        if last_attempted_id is None or movie["id"] > last_attempted_id
+    ][:BATCH_SIZE]
+
+
+def advance_rotation(
+    rotation: RotationState,
+    batch: list[MovieCatalogueRecord],
+    movies: list[MovieCatalogueRecord],
+) -> None:
+    """
+    Persist rotation progress after a fully attempted batch.
+
+    Every record in ``batch`` counts as attempted — summaries and caught
+    ``requests.RequestException`` failures alike — so persistent API
+    failures cannot stall the rotation. ``complete`` is set when the batch
+    reached the highest catalogue id, after which later runs yield nothing
+    until the state is reset.
+
+    Parameters
+    ----------
+    rotation : RotationState
+        Writable rotation slot of the dlt resource state (mutated).
+    batch : list[MovieCatalogueRecord]
+        The batch just attempted, in catalogue order; must be non-empty.
+    movies : list[MovieCatalogueRecord]
+        The full catalogue for this run, ordered by ``id`` ascending.
+    """
+    rotation["last_attempted_id"] = batch[-1]["id"]
+    rotation["complete"] = batch[-1]["id"] >= movies[-1]["id"]
+
+
 @dlt.source(name="violence_gore_summary")
 def violence_gore_summary_source(
     api_key: str = dlt.secrets.value,
@@ -222,14 +314,33 @@ def violence_gore_summary_source(
     model: str = DEFAULT_MODEL,
 ) -> dlt.sources.DltSource:
     """
-    Violence/gore summary source: one Mistral conversation per catalogue movie.
+    Violence/gore summary source: rotating batches of Mistral conversations.
 
     Reads the movie catalogue from the pipeline destination and requests a
-    concise violence/gore summary for every film. Each run re-analyses the
-    full catalogue; there is no completion tracking.
+    concise violence/gore summary for at most ``BATCH_SIZE`` (100) not-yet-
+    attempted records per run, using persistent dlt resource state
+    (``rotation`` slot: ``last_attempted_id`` and ``complete``). The first
+    run starts at the lowest catalogue id; once every record has been
+    attempted the rotation is complete and later runs make no Mistral
+    requests until the resource state is reset (no automatic wrap-around).
 
     Writes to table: ``violence_gore_summary`` (append-only) with a
     ``violence_gore_summary__citations`` child table for provenance.
+
+    Interactions with dlt resource state and write dispositions:
+
+    * Rotation progress is mutated only after the whole batch is attempted;
+      extraction exceptions before that point leave it unchanged. dlt saves
+      extract state before normalize/load, so recovery from later step
+      failures and pending packages remains runtime-unverified.
+    * The ``write_disposition="replace"`` shorthand (used by the
+      ``violence_gore_summary_refresh_job``) resets resource state at
+      extract time: every refresh run restarts the rotation at the lowest
+      id instead of advancing it.
+    * Catalogue changes mid-rotation: higher-id additions are picked up by
+      later batches; additions with ids at or below ``last_attempted_id``
+      are never attempted until a reset. An empty catalogue leaves the
+      rotation untouched and never marks it complete.
 
     Parameters
     ----------
@@ -252,20 +363,50 @@ def violence_gore_summary_source(
     @dlt.resource(name="violence_gore_summary", write_disposition="append")
     def violence_gore_summary() -> Iterator[SummaryResult]:
         """
-        Yield a violence/gore summary row for every movie in the catalogue.
+        Yield summary rows for the next rotation batch of catalogue movies.
 
         Yields
         ------
         SummaryResult
-            One ``violence_gore_summary`` row: movie identifiers, the
-            model name, summary text, citations and the ``scraped_at``
-            snapshot timestamp. Annotation is a hint only; dlt does not
+            One row per successfully summarized movie in the batch
+            (at most ``BATCH_SIZE``): movie identifiers, the model name,
+            summary text, citations and the ``scraped_at`` snapshot
+            timestamp. Yields nothing when the rotation is complete or the
+            catalogue is empty. Annotation is a hint only; dlt does not
             enforce resource return annotations.
         """
+        rotation: RotationState = dlt.current.resource_state().setdefault(
+            ROTATION_STATE_KEY, {}
+        )
+        if rotation.get("complete"):
+            logger.info(
+                "violence_gore_summary rotation complete: yielding no rows "
+                "and making no Mistral requests (reset required to re-run)"
+            )
+            return
+
         movies = read_movie_catalogue()
+        if not movies:
+            logger.warning("movie_catalogue is empty; rotation progress left unchanged")
+            return
+
+        batch = select_rotation_batch(movies, rotation.get("last_attempted_id"))
+        if not batch:
+            # Every currently visible catalogue record was already
+            # attempted (e.g. the catalogue shrank below the cursor), so
+            # the rotation is exhausted. An empty catalogue cannot reach
+            # this branch because it returns above.
+            logger.info(
+                "No unattempted catalogue records after id %s; marking "
+                "violence_gore_summary rotation complete",
+                rotation.get("last_attempted_id"),
+            )
+            rotation["complete"] = True
+            return
+
         scraped_at = datetime.now(timezone.utc)
 
-        for movie in movies:
+        for movie in batch:
             title = movie.get("title") or movie.get("original_title", "")
             release_date = movie.get("release_date", "")
             try:
@@ -277,6 +418,9 @@ def violence_gore_summary_source(
                     model=model,
                 )
             except requests.RequestException as error:
+                # Logged but still counted as an attempt by
+                # advance_rotation below, so persistent failures cannot
+                # stall the rotation.
                 logger.error("Mistral request failed for %s: %s", title, error)
                 continue
 
@@ -289,5 +433,10 @@ def violence_gore_summary_source(
                 "citations": result["citations"],
                 "scraped_at": scraped_at,
             }
+
+        # Reached only when the whole batch was attempted without an
+        # unexpected exception. Post-extract recovery is dlt runtime behavior
+        # not covered by these tests.
+        advance_rotation(rotation, batch, movies)
 
     return violence_gore_summary

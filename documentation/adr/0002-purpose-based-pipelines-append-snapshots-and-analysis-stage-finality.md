@@ -12,6 +12,11 @@
 - **Amendment (2026-12-19):** the ingestion dataset/schema this ADR refers to as `raw`
   is renamed `dlt_raw` by ADR 0004; the purpose-based pipeline structure, append-snapshot
   semantics, and analysis-stage finality stand unchanged.
+- **Amendment (2026-12-19):** the "full re-analysis of all ~1,061 films" per-run aspect
+  of the violence pipeline is superseded by ADR 0005 (persistent ID-ascending batch
+  rotation, ≤100 attempted records per run, stop after one pass until an approved
+  reset); the pipeline's purpose, Mistral/web-search swap, append disposition, and row
+  schema stand unchanged.
 - **Plan:** `~/.opencode/plan/2026-11-09-box-office-restructure.md` (v2, revised 2026-11-14)
 
 ## Context
