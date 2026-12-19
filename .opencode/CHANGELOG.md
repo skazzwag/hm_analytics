@@ -1,3 +1,12 @@
+# Changes — consolidated Build/Engineer agents (2026-12-19)
+
+- Replaced implementation specialist roles with quick Build and complex/tracked Engineer primary agents, retaining Plan and Ask.
+- Pinned Build to Mistral 5 Nano and Engineer to Mistral 5 Flash while aligning their standard implementation permissions.
+- Added independent GLM and DeepSeek reviewers plus risk-triggered Mistral Large 4 security review.
+- Moved active instructions to task-based, on-demand rules and skills; added the user/admin safety-boundaries action register.
+- Hardened external-directory and credential reads, removed shell bypass allows, restricted Code Mode for read-only agents and corrected the MCP V2 schema.
+- Made Guide CI claims conditional on actual implementation and replaced stale global V1 tests with global V2 coverage.
+
 # Changes — complete Dagster expert bundle (2026-11-01)
 
 - Added the user-uploaded **complete** Dagster `dagster-expert` skill and **173** supporting reference files to `.opencode/skills/dagster-expert/`; included its Apache-2.0 license, excluded Windows `Zone.Identifier` sidecars and verified its entrypoint against the pinned upstream Git blob.
@@ -23,7 +32,7 @@
 
 ---
 
-# Current update: tool-prefixed skill IDs and explicit tool headers
+# Historical update: tool-prefixed skill IDs and explicit tool headers
 
 - Renamed 28 bundled `.opencode/skills/` directories to `tool-skill` (kebab-case), including YAML `name` and tool-first `description`, plus visible Primary tool headers.
 - Updated all agent allowlists, commands, cross-skill references, Altimate installer policy text and tests to use the renamed IDs. Preserved the contents, files and commands of the original skills.
@@ -32,7 +41,7 @@
 
 ## Historical changes
 
-# Current update: product-owner and MotherDuck-only MCP
+# Historical update: product-owner and MotherDuck-only MCP
 
 - Renamed the custom primary agent from `data-orchestrator` to **`product-owner`**, updated the project default, routing commands, specialist handoffs, tests, and current documentation. The product owner defines outcomes and acceptance criteria and requests **user** approval; it cannot self-approve engineering work.
 - Preserved OpenCode's normal built-in Build and Plan primary agents. The custom default is project-local; inside the repo all agents still obey `AGENTS.md` and project permissions.
@@ -41,7 +50,7 @@
 
 ## Historical changes
 
-# Current update: ignored analysis workspace and product-owner
+# Historical update: ignored analysis workspace and product-owner
 
 - Renamed custom primary `data-plan` to **`product-owner`**, including agent file, `opencode.json`, command targets, handoffs, tests and setup references. Stock Plan and the separate data-architect remain available.
 - Root `analysis/` is now **entirely Git-ignored**, including notebooks, plans, figures, extracts and Guide candidates. No notebook/analysis file is automatically committed; the local README and files are untracked after applying the ignore rule. The existing root `.analysis/` remains engineering evidence.

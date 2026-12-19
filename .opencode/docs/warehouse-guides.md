@@ -1,19 +1,27 @@
-# Guide workflow aligned to the supplied README
-The exact supplied README is in reference/motherduck-guides-readme.md. It supersedes the previous generic Guide draft/publish implementation. This package does not overwrite your real transformation/guides files, Makefile or CI workflow.
+# Guide workflow and verification status
+
+The supplied README in `reference/motherduck-guides-readme.md` is design context, not proof of a live implementation. It does not overwrite real `transformation/guides/` files, the Makefile or CI workflows.
 
 ## Canonical layout and versions
-Use transformation/guides/warehouse-overview/ for the empty-topic root Guide; use transformation/guides/<database>/<slug>/ for domain Guides. Each Guide has guide.md and guide.metadata.json. A database may have multiple Guides. Topics use hyphens, catalog references use the README's md:_share/... URL. New domain Guides use access organization. Preserve IDs and existing metadata shape.
-Git is source of truth. PR validates; main publishes through the MotherDuck CLI with external_id=$GITHUB_SHA. Warehouse UUID identifies a Guide; Git revision identifies the deployed source. Do not add a parallel version or approval file format.
 
-## Ownership
-Analytics-engineer updates canonical content during normal modeling/DQ work, or reports no Guide impact. Analyst writes candidates under Git-ignored root analysis/context-candidates/ and sends an explicit evidence handoff; files in that local directory are not themselves visible in PRs or CI. Reviewer checks factual/source/deployment consistency and can request the existing validator. Agents never call remote create/update/delete, make guides-push or sync.sh. guide-publish now only prepares the CI handoff.
+When present, use `transformation/guides/warehouse-overview/` for the empty-topic root Guide and `transformation/guides/<database>/<slug>/` for domain Guides. Each canonical Guide normally has `guide.md` and `guide.metadata.json`. Topics use hyphens, catalog references use the README's `md:_share/...` URL form, and new domain Guides use organization access when supported. Preserve IDs and existing metadata shape; do not invent a parallel version or approval-file format.
 
-## Operational gates still to inspect
-1. Verify actual metadata files, Makefile, validate.sh, sync.sh and motherduck-guides.yaml against this README; they were not supplied here.
-2. First publish writes UUIDs. Determine how the CI-produced metadata reaches a committed PR/commit before another publish; do not assume an ephemeral runner writes back to Git. Do not fabricate IDs.
-3. Inventory existing org Guides on managed topics before first reconciliation. The README explicitly warns unmanaged-in-Git Guides on managed topics will be removed. Root and other topics are excluded; check exact/nested matching in the actual sync code.
-4. Verify Guide CI cannot describe a model fix as live before the dbt production deployment. Stage Guide content or gate deployment as your actual workflows require.
-5. Pin/review CLI behavior and confirm validation/deletion/reconciliation with a test identity before production deployment. No remote tests were performed here.
+## Current checkout evidence (2026-12-19)
 
-## Migration from earlier assistant package
-Remove the obsolete provisional documentation/warehouse-guides tree and tools/guides checker ONLY if they are untouched generated examples. Review/diff any real content you added and move it manually into your canonical tree. Apply the supplied patch (which deletes obsolete files), or use the removal list; copying a ZIP over existing files alone does not remove them.
+Inspection found only `transformation/guides/warehouse-overview/guide.md` and `.gitkeep`, no `.github/` directory, and no Guide targets in the Makefile. Guide validation, publication and reconciliation are therefore **unverified and blocked** until you supply and inspect the actual implementation. Do not claim that PR validation or main-branch publication exists in this checkout.
+
+## Workflow responsibilities
+
+Build records evidence-backed candidates in Git-ignored `analysis/context-candidates/`; those files are not PR or CI input. Engineer evaluates candidates and edits canonical content only within approved scope, or reports no durable context change. `review-glm` and `review-deepseek` check factual/source/deployment consistency; `security-reviewer-mistral-large-4` checks access, sharing and personal-data risk. No agent calls remote create/update/delete, `make guides-push` or `sync.sh`. `/guide-publish` only reports a handoff and performs no publication.
+
+## Operational gates for you to verify
+
+1. Inspect actual metadata, Makefile targets, `validate.sh`, `sync.sh` and workflow files against the supplied README.
+2. Determine how first-publish UUIDs return to committed Git metadata before another publish; never fabricate IDs or assume an ephemeral runner writes back.
+3. Inventory existing organization Guides on managed topics before reconciliation and inspect exact topic matching in the real sync code.
+4. Ensure Guide wording cannot describe a model fix as live before the dbt production deployment.
+5. Pin and review CLI behavior and test validation/deletion/reconciliation with an approved test identity before production use.
+
+## Historical migration note
+
+Earlier provisional `documentation/warehouse-guides/` and `tools/guides/` examples should be removed only after reviewing local edits and preserving real content. Historical removal instructions do not describe the current Build/Engineer setup.

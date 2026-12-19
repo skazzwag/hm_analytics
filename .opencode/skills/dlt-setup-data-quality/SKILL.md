@@ -1,6 +1,6 @@
 ---
 name: dlt-setup-data-quality
-description: 'dlt CLI/Python: Scope ingestion data-quality work and inspect dlt contracts, fixture tests, pipeline state and load guarantees. Use for new/changed sources or ingestion defects. Data-engineer owns implementation.'
+description: 'dlt CLI/Python: Scope ingestion data-quality work and inspect dlt contracts, fixture tests, pipeline state and load guarantees. Use for new/changed sources or ingestion defects. Build and Engineer share implementation within approved scope.'
 ---
 
 # Setup Data Quality

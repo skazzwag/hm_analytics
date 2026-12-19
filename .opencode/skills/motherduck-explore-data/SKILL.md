@@ -1,13 +1,13 @@
 ---
 name: motherduck-explore-data
-description: 'MotherDuck MCP + marimo: Investigate MotherDuck warehouse, DuckDB or approved local data and plan reproducible marimo analysis with Altair charts. Use for data questions, trends, distributions, profiling, joins or quality investigations. Retrieve relevant Guides, verify schema, run bounded approved queries and preserve evidence; hand notebook construction to marimo-build-notebook and durable context candidates to analytics-engineer.'
+description: 'MotherDuck MCP + marimo: Investigate MotherDuck warehouse, DuckDB or approved local data and plan reproducible marimo analysis with Altair charts. Use for data questions, trends, distributions, profiling, joins or quality investigations. Retrieve relevant Guides, verify schema, run bounded approved queries and preserve evidence; use marimo-build-notebook for notebooks and record durable context candidates for Engineer review.'
 ---
 
 # Explore data and plan reproducible analysis
 
 > **Primary tool:** MotherDuck MCP for warehouse context, marimo and Altair for analysis.
 
-Follow the analyst's approved scope, `.opencode/rules/data-access.md` and `notebooks.md`. Do not edit ingestion/dbt models or execute dbt. Do not spawn subagents: the analyst's `task` permission is denied. Do not repair MCP configuration or install tools as a side effect of exploration.
+Follow the approved scope, `.opencode/rules/data-access.md` and `notebooks.md`. Do not edit tracked ingestion/dbt models during personal exploration or execute dbt. Do not spawn implementation subagents; only Engineer coordinates independent reviews under `opencode-review`. Do not repair MCP configuration or install tools as a side effect of exploration.
 
 ## 1. Reuse relevant context
 
@@ -41,4 +41,4 @@ Write/update `analysis/<slug>_analysis_plan.md` in the wholly Git-ignored person
 
 Agent MCP access does not authenticate a notebook. Default to an approved bounded snapshot. A live MotherDuck notebook requires the separate runtime approval in `data-access.md`. Do not claim its data cells ran merely because exploration succeeded.
 
-Send durable, verified definitions/caveats as context candidates to analytics-engineer via the planner. Do not edit canonical Guides or invent a layout/version scheme beyond the supplied Guide README. Keep conclusions and task-specific observations in the analysis artifact.
+Record durable, verified definitions/caveats as context candidates for later Engineer review. Do not edit canonical Guides or invent a layout/version scheme beyond the supplied Guide README. Keep conclusions and task-specific observations in the analysis artifact.

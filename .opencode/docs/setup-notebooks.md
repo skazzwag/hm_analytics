@@ -14,9 +14,9 @@ Run `mkdir -p analysis` on each fresh checkout (Git does not restore ignored fol
 
 **If you already tracked analyst files before adding the ignore rule:** check `git ls-files -- analysis/`. `.gitignore` does not untrack existing files. Review those files, then explicitly remove them only from the Git index, not your local disk, using `git rm -r --cached -- analysis/`, and commit that change. Do not automatically rewrite Git history; if sensitive data was committed, handle exposure and rotation separately.
 
-Guide source is transformation/guides/ under the supplied README; existing CI alone publishes. See .opencode/docs/warehouse-guides.md.
+Guide source is transformation/guides/ under the supplied README; publication requires verified project CI, and missing implementation means blocked. See .opencode/docs/warehouse-guides.md.
 
-Data-analyst's edit permission remains restricted to `analysis/**`. It cannot change dependencies or canonical Guide files. Global bash approvals, the analyst dbt prohibition and Altimate non-agent workflow are preserved; only eligible engineering/reviewer roles may request the opt-in dev runner.
+Build's quick notebook workflow directs personal output to `analysis/**` by convention, not by an edit-permission boundary; Build retains shared edit-ask permissions for tracked paths. Tracked dependency or canonical Guide changes require an approved Engineer change. Shared shell approvals, the direct-dbt prohibition and Altimate non-agent workflow are preserved; only Build, Engineer, `review-glm` and `review-deepseek` may request the opt-in dev runner with separate approval. The security reviewer is static-only.
 
 ## 2. Use the existing project environment
 
@@ -59,7 +59,7 @@ MCP remains the agent's exploration route. A declined query cannot be executed t
 
 ## 5. Analyst acceptance prompt
 
-> Use the data-analyst role. Read the applicable notebook skills. Create a marimo notebook with Altair charts under analysis for the approved question, using an approved bounded snapshot. Include actual source/Guide provenance and material limitations. Do not execute dbt, install dependencies, launch a server, connect directly to MotherDuck or publish any Guide. Report static validation separately from runtime and visual testing. Return durable context candidates to analytics-engineer.
+> Use Build for this quick local workflow. Read the applicable notebook skills. Create a marimo notebook with Altair charts under analysis for the approved question, using an approved bounded snapshot. Include actual source/Guide provenance and material limitations. Do not execute dbt, install dependencies, launch a server, connect directly to MotherDuck or publish any Guide. Report static validation separately from runtime and visual testing, state that independent review did not run, and record durable context candidates for later Engineer review.
 
 For approved live runtime, explicitly state that additional scope; do not infer it from a request for charts.
 

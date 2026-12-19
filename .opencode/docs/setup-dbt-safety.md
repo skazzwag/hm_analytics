@@ -1,7 +1,7 @@
 # Development dbt execution without production credentials
 
 ## Decision and limits
-Allow analytics-engineer and reviewer to request a small opt-in dev runner. Keep raw dbt, dbt MCP, altimate-dbt and hidden orchestration execution denied. No new agent is needed.
+Allow Build, Engineer, `review-glm` and `review-deepseek` to request the small opt-in dev runner with explicit command approval. Build and Engineer use the implementer actor; those two correctness reviewers use the reviewer actor and separate sessions. `security-reviewer-mistral-large-4` is static-only and cannot request runtime. Keep raw dbt, dbt MCP, altimate-dbt and hidden orchestration execution denied. Agents never enable or modify the policy themselves.
 
 Removing MOTHERDUCK_PROD_TOKEN is a good first step, not a complete boundary. A target name is configuration, not access control. A fresh token belonging to the same production service account has the same underlying identity. Use a different development account with no production ownership/write/admin capability. Production source access should be through approved read-only shares; writes should be confined to that development account's own database(s).
 

@@ -18,7 +18,7 @@ The **project-specific** `dagster-repo-structure` and `marimo-build-notebook` sk
 - The upstream Dagster instructions describe Dagster Plus MCP. In **this project**, **MotherDuck is the only MCP**. Dagster must use the `dg` or `dg api` CLI (after approval), and must not connect or invoke Dagster MCP. Explicit project-policy notes are applied to the Dagster skill and its central API/launch references.
 - `dg launch`, Dagster/Dbt/Dlt execution, local commands that import project definitions and production/cloud actions remain subject to role permissions and explicit development-only credential/state approval. No Dagster execution may bypass `.opencode/tools/dbt/run.py`. See `.opencode/rules/dagster.md`.
 - Altimate workflows follow `.opencode/rules/dbt-execution.md` and use the disabled-by-default dev-only dbt wrapper. marimo-pair needs an explicitly approved authenticated localhost kernel and writes notebooks only inside ignored `analysis/`.
-- Only Git/CI publishes MotherDuck Guides. The live code and services still require WSL verification.
+- MotherDuck Guide publication requires a verified Git/PR/CI implementation; missing implementation means blocked and no agent publishes locally. Live code and services still require WSL verification.
 
 ## Verify after merging
 

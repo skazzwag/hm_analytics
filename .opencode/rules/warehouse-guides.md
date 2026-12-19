@@ -1,5 +1,9 @@
 # Warehouse Guides
-Source: supplied PR README preserved in .opencode/docs/reference/motherduck-guides-readme.md. Canonical tree is transformation/guides/, NOT documentation/warehouse-guides/.
-Load motherduck-guides on demand. Analytics-engineer owns bodies/metadata; data-engineer owns deploy scripts when explicitly tasked; all agents can read relevant context, no agent publishes.
-Follow root empty topic, database hyphenated/nested topics, share URL catalog references, organization access, stable committed UUIDs and CI Git-SHA external_id. Do not introduce private defaults or mandatory review/evidence sidecars. The actual metadata schema/scripts were not supplied.
-Validate via existing make guides-validate. CI main publishes and reconciles managed topics; first-deploy inventory/UUID persistence remain operator gates. No local push/delete/sync. A Git merge does not prove the modeled prod behavior is deployed.
+
+Source: supplied PR README preserved in .opencode/docs/reference/motherduck-guides-readme.md. It is design context, not proof of the live implementation. Canonical tree is transformation/guides/ when present, NOT documentation/warehouse-guides/.
+
+Load motherduck-guides on demand. Build and Engineer can read relevant context; Engineer edits bodies/metadata and explicitly tasked deploy scripts within approved scope. No agent publishes locally.
+
+Follow root empty topic, database hyphenated/nested topics, share URL catalog references, organization access, stable committed UUIDs and Git-SHA external_id when the actual implementation supports them. Do not introduce private defaults or mandatory review/evidence sidecars.
+
+Inspect the actual Makefile, metadata, validation/sync scripts and workflow. Publication or reconciliation requires that verified implementation; missing scripts or workflow means blocked. First-deploy inventory and UUID persistence remain operator gates. A Git merge does not prove modeled production behavior or Guide publication deployed.

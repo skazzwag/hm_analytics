@@ -1,5 +1,7 @@
 # ADR 0003: Warehouse-native violence classification via prompt_jev
 
+> **Role-name note (2026-12-19):** Historical role names in this ADR refer to the superseded specialist setup. For current work, Build handles quick approved edits; Engineer owns complex/tracked implementation and coordinates independent review.
+
 - **Status:** Accepted (2026-11-14)
 - **Date:** 2026-11-14
 - **Owner:** data-architect

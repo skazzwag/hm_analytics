@@ -19,7 +19,7 @@ Choose `approved-snapshot`, `approved-local-duckdb`, or `live-motherduck-pending
 
 ## Findings and questions
 
-Record each question with observed answer or blocker, minimal supporting aggregates and caveats. Do not paste broad result dumps. Use separate context candidates for durable Guide knowledge and keep canonical publication with analytics-engineer.
+Record each question with observed answer or blocker, minimal supporting aggregates and caveats. Do not paste broad result dumps. Use separate context candidates for durable Guide knowledge and record them for Engineer review; publication requires verified project CI, and missing implementation means blocked.
 
 ## Chart specifications
 

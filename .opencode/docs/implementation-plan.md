@@ -1,10 +1,21 @@
-# Implemented overlay decisions
-- Fully Git-ignored root analysis/ is data-analyst's personal workspace; transformation/ belongs to analytics-engineer.
-- product-owner is a context-enabled custom primary agent; remove the previous plan.md override to restore stock Plan.
-- Ingestion DQ uses core dlt contracts/fixtures/pytest with data-engineer; transformation DQ uses dbt Core tests with analytics-engineer. Optional licensed integrations are not prerequisites.
-- Canonical Guide workflow follows the supplied README, not the previous provisional design. Actual scripts/metadata must still be inspected in the repository.
-- Reviewer can request the opt-in development runner; direct dbt stays denied. Runner and flags are guardrails; server-side identity permissions and production credential removal are the boundary.
-- Pipeline code, deployment code, live data, grants and native Altimate behavior were not changed or validated here.
+# Consolidated agent implementation
 
-- Investigations are lightweight: direct data-analyst routing, no routine engineering plan/review for ignored files. Tracked changes require the orchestrator's formal approval/verification path.
-- Merge `/analysis/` into the repository-root `.gitignore`; no tracking, force-add or CI dependence on analyst scratch files.
+## Target structure
+
+- Build (`mistral/mistral-5-nano`) is the default quick primary agent, with no subagent access or automatic review.
+- Engineer (`mistral/mistral-5-flash`) is the complex/tracked primary agent, with the same standard implementation permissions as Build plus access to three reviewers.
+- Plan and Ask remain read-only primary agents.
+- `review-glm`, `review-deepseek` and `security-reviewer-mistral-large-4` are source-read-only subagents.
+- General and Explore are disabled; no implementation specialist roles remain.
+
+## Context model
+
+Rules and skills are selected by task rather than agent role. Root `analysis/` remains Build's Git-ignored quick workspace; `transformation/` and `ingestion/` can be changed by Build or Engineer within their shared approved permissions. Engineer coordinates dual correctness review and risk-triggered security review for complex or tracked work.
+
+## Safety model
+
+Shared V2 permission rules preserve secret, direct-dbt, force-push, production and Guide-publication boundaries. Build and Engineer may only request the separately enabled development runner. Agent choice is not a security boundary; mandatory review requires PR/CI enforcement. The user/action register is in `safety-boundaries.md`.
+
+## Verification expectations
+
+Static tests cover agent inventory, model pins, command targets, permission parity, reviewer restrictions, safety denies and stale active routing. `opencode debug agents` checks actual discovery from the repository and a neutral directory. Development dbt, warehouse queries, notebook execution, deployment and Guide publication are not implied by static success.

@@ -22,7 +22,7 @@ On a new session, check `uv`, the venv, and `uv run dlt --version`. Use only non
 
 ## After ingest
 
-Hand analysis to `data-analyst` (`motherduck-explore-data` / `marimo-build-notebook`). Hand dbt modeling to `analytics-engineer`. This warehouse uses dbt in `transformation/`, not a dlt CDM, unless the user explicitly asks for the annotate → ontology → CDM toolkit path.
+Continue in the current Build or Engineer session: load `motherduck-explore-data` / `marimo-build-notebook` for analysis or the relevant dbt modeling skill for transformation work. This warehouse uses dbt in `transformation/`, not a dlt CDM, unless the user explicitly asks for the annotate → ontology → CDM toolkit path.
 
 ## Diagnose Azure Blob ingestion using CLIs
 

@@ -1,3 +1,17 @@
+Consolidated Build/Engineer setup (2026-12-19; backup and review local edits first):
+.opencode/agents/product-owner.md
+.opencode/agents/data-engineer.md
+.opencode/agents/analytics-engineer.md
+.opencode/agents/data-analyst.md
+.opencode/agents/data-architect.md
+.opencode/agents/reviewer.md
+.opencode/agents/security-reviewer.md
+
+Apply the equivalent removals under ~/.config/opencode/agents/ for the global overlay.
+The replacements are engineer.md, review-glm.md, review-deepseek.md and security-reviewer-mistral-large-4.md; ask.md is updated. Build remains built-in with only a model/permission override in opencode.json.
+
+Historical removal notes follow.
+
 User-provided npx skills migration (review local changes before deleting):
 .agents/skills/creating-dbt-models/
 .agents/skills/debugging-dbt-errors/
@@ -17,7 +31,7 @@ tools/altimate/test/install-skills.test.mjs
 
 If previously installed, back up and remove the old unprefixed `.agents/skills/{creating-dbt-models,debugging-dbt-errors,testing-dbt-models,documenting-dbt-models,migrating-sql-to-dbt,refactoring-dbt-models,developing-incremental-models}` directories before installing tool-prefixed skills; otherwise OpenCode discovers duplicates. Keep `.agents/skills/transformation-quality`, `.agents/skills/motherduck-guides` and `.agents/skills/altimate-sql-analysis`.
 
-Files removed relative to previous generated setup(s). In addition to the historical removals, this version **renames** the coordinator to product-owner. Copying new files without deleting old coordinator files would leave multiple selectable agents.
+Historical files removed relative to earlier generated setups. In the superseded setup described below, the coordinator was renamed to product-owner. Do not apply that historical instruction to the current Build/Engineer consolidation or restore product-owner.md.
 
 NEW removal for this release:
 .opencode/agents/data-orchestrator.md

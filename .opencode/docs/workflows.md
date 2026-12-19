@@ -1,32 +1,33 @@
 # Workflow map
 
-## Choose the path
+## Choose the lightest suitable path
 
-**Lightweight personal investigation:** Ask a question or use `/explore` or `/notebook` directly with `data-analyst`. The custom default `product-owner` may delegate a bounded exploratory task immediately. Analyst files stay in fully Git-ignored root `analysis/`; no engineering plan, implementation approval or automatic reviewer pass merely to edit those local files. MotherDuck query approvals, live notebook execution/export approval and data-privacy rules still apply independently. Return a compact answer and optional evidence-backed Guide candidate; do not mutate tracked models/Guides. A read-only definition lookup may not need any notebook at all.
+**Quick implementation or personal investigation:** use Build, `/explore` or `/notebook`. Build can read applicable repository instructions and load any needed rule or skill, but cannot launch subagents. Local files in root `analysis/` remain Git-ignored personal scratch and receive no automatic independent review. Warehouse queries, notebook execution and exports retain separate approvals. Report `Independent review: not run` when applicable.
 
-**Tracked engineering change:** Use `product-owner` to gather repository/Guide/catalog and official docs context, ask permission for read-only SQL if needed, define a bounded plan, obtain implementation approval, route specialists and independently review the change. This is also the path for *promoting* notebook work into a tracked deliverable. Stock Plan remains available; data-architect handles substantive design/ADRs.
+**Read-only question or plan:** use Ask for Q&A or Plan for investigation and implementation design. `/guide-read` uses Ask; `/new-model` and `/new-pipeline` use Plan. Neither path implements or delegates.
 
-## Engineering and data quality
+**Complex or tracked engineering:** use Engineer after the scope is approved. This includes promoting analysis into tracked source, cross-layer changes, ADRs, canonical Guides and sensitive work. Engineer has the same standard implementation permissions as Build and coordinates independent review before reporting completion.
 
-Data-engineer owns ingestion/dlt quality and Dagster orchestration. Analytics-engineer owns dbt/transformation quality, Altimate deterministic SQL/column lineage and Git Guide edits. Analyst writes only root ignored `analysis/`. No agent has prod credentials or performs deployment. dbt runtime uses the disabled-by-default, approved dev-only runner; independent reviewer can request verification but cannot edit source.
+## Engineer review workflow
 
-## Verification
+1. Record the exact Git revision, working-tree digest, approved scope, acceptance criteria, target environment and evidence pointers.
+2. Load `opencode-review` and launch `review-glm` and `review-deepseek` in parallel with identical briefs. Do not share their findings with each other.
+3. Add `security-reviewer-mistral-large-4` for credentials, personal data, access/sharing, reverse ETL exports, MotherDuck identities, the dev runner, Docker/CI/deployment, dependencies, hooks or dbt packages.
+4. Synthesize Required fixes and Suggestions without hiding disagreements. Reviewers never edit source. Fixes stay within the approved implementation scope.
+5. Report whether the final revision was reviewed. Source changes invalidate earlier evidence; targeted rechecks need explicit approval.
 
-Reviewer reads the exact revision and separately requests approved dev runner/local checks where available. Fixes go to the original specialist, then stop; final revision is not automatically re-reviewed. Targeted recheck needs approval. Source editing, dev verification, production deployment and Guide publication are separate states. Review is for tracked engineering edits, not ordinary local investigation.
+`/review`, `/guide-review` and `/review-security` select Engineer in the current session and then launch the appropriate reviewers. Build does not trigger reviews automatically.
 
-## Guides
+## Context and data quality
 
-Read the supplied README in docs/reference/. Use existing transformation/guides/ metadata/validator. Draft -> existing validation -> PR -> main CI -> observed publication. No local Guide publication or deletion. UUID write-back and first-sync inventory remain explicit operator requirements. Ignored analyst context-candidate files are not authoritative and cannot be CI input; analytics-engineer must review and copy verified durable definitions into canonical tracked Guides.
+Read only applicable files under `.opencode/rules/` and load the matching skill when needed. Build and Engineer share implementation quality responsibilities across `ingestion/` and `transformation/`; there are no implementation handoff roles. Ingestion and transformation contracts must state what each side verifies.
 
-## Migration
+Use marimo for substantive analysis and Altair for every chart. Keep personal work in root `analysis/`; use `.analysis/` for approved engineering evidence. Neither Git-ignored directory is an access control, backup or automatic CI input.
 
-Merge `.gitignore.snippet` into repository-root `.gitignore` (especially `/analysis/`); run `mkdir -p analysis` on fresh checkouts. Copy the new `.opencode/agents/product-owner.md` and **delete the obsolete `.opencode/agents/data-orchestrator.md` and `.opencode/agents/data-plan.md`** after checking for local edits. The even older `.opencode/agents/plan.md` override should also be absent to preserve stock Plan. Review REMOVALS.txt for earlier provisional Guide files. Move actual marimo notebooks to ignored root `analysis/` only after checking imports/paths; do not bulk-move dbt SQL analysis files. Do not overwrite your real repo README/Makefile/CI or canonical Guide files.
+## Runtime, Guides and deployment
 
-**General programming:** Switch to OpenCode's built-in `build` primary agent with Tab. `plan` is also available for read-only planning. Outside this project configuration, the normal OpenCode default is unaffected. Inside this repository both built-ins still see project instructions and shared permissions; they do not bypass the dev-only dbt boundary.
+Direct dbt and production execution remain denied. Build, Engineer, `review-glm` and `review-deepseek` may only request the disabled-by-default development runner after the user verifies the separate development identity and boundary. `security-reviewer-mistral-large-4` is static-only. The wrapper is not a sandbox.
 
-**Data ingestion diagnostics:** dlt skills plus `uv run dlt` CLI for local state/trace; Azure Blob filesystem metadata/state and Azure Container Apps logs require separate read-only scope and approvals. The only configured MCP is MotherDuck for downstream warehouse context.
+Canonical Guides remain Git-authored under `transformation/guides/` when present; Engineer checks Guide impact after modeling or DQ work. Publication requires a verified project PR/CI implementation, and missing implementation means blocked. No agent publishes locally. Source preparation, static checks, development runtime, final review, deployment and observed Guide publication are separate statuses.
 
-
-## Specialist skill availability
-
-All nine official specialist skills (seven Altimate dbt, `marimo-pair`, and the complete `dagster-expert`) are bundled under `.opencode/skills/`, with upstream reference files and project-specific approval policy. Run `python .opencode/tools/skills/install_official.py --status` to verify file presence; no installation or extra MCP is required. Skills never grant permission to run unapproved CLIs, access warehouse data, launch Dagster or execute a live notebook kernel. The only MCP is MotherDuck.
+See `safety-boundaries.md` for the controls that require user, administrator, CI or organizational action.

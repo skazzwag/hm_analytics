@@ -7,7 +7,7 @@ description: Run Altimate deterministic checks and native column lineage on supp
 
 > **Primary tool:** Altimate native engine — deterministic checks and column lineage on supplied artifacts.
 
-Read `.opencode/rules/altimate-analysis.md`. Reviewer may request the same approved local checks and dev runner without editing source.
+Read `.opencode/rules/altimate-analysis.md`. Only `review-glm` and `review-deepseek` may request the same approved local checks and dev runner without editing source; `security-reviewer-mistral-large-4` is static-only.
 
 ## Preconditions
 

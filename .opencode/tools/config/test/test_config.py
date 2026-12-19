@@ -1,172 +1,453 @@
-"""Static checks for this overlay; not a substitute for installed OpenCode QA."""
-from pathlib import Path
+"""Static checks for the consolidated OpenCode configuration."""
+
+from __future__ import annotations
+
 import json
 import re
-import unittest
+from fnmatch import fnmatchcase
+from os.path import expanduser
+from pathlib import Path
+from typing import cast
+
+import pytest
 import yaml
 
-ROOT=Path(__file__).resolve().parents[4]
-def load_agent(name):
-    text=(ROOT/'.opencode/agents'/f'{name}.md').read_text()
-    return yaml.safe_load(text.split('---',2)[1])
-def permits(rules, value):
-    if isinstance(rules,str): return rules
-    action=None
-    for pattern,result in rules.items():
-        pattern=re.escape(pattern).replace(r'\*','.*').replace(r'\?','.')
-        if re.fullmatch(pattern,value): action=result
-    return action
+ROOT = Path(__file__).resolve().parents[4]
+CONFIG_PATH = ROOT / ".opencode" / "opencode.json"
+AGENTS_DIR = ROOT / ".opencode" / "agents"
+COMMANDS_DIR = ROOT / ".opencode" / "commands"
+RULES_DIR = ROOT / ".opencode" / "rules"
+SKILLS_DIR = ROOT / ".opencode" / "skills"
+DOCS_DIR = ROOT / ".opencode" / "docs"
 
-class ConfigTests(unittest.TestCase):
-    def test_custom_planner(self):
-        self.assertEqual(json.loads((ROOT/'.opencode/opencode.json').read_text())['default_agent'],'build')
-        self.assertFalse((ROOT/'.opencode/agents/plan.md').exists())
-        self.assertFalse((ROOT/'.opencode/agents/data-plan.md').exists())
-        self.assertFalse((ROOT/'.opencode/agents/data-orchestrator.md').exists())
-        self.assertTrue((ROOT/'.opencode/agents/product-owner.md').exists())
-    def test_builtin_modes_remain_available(self):
-        obj=json.loads((ROOT/'.opencode/opencode.json').read_text())
-        self.assertNotIn('build',obj.get('agent',{}))
-        self.assertFalse((ROOT/'.opencode/agents/build.md').exists())
-        self.assertFalse((ROOT/'.opencode/agents/plan.md').exists())
-        self.assertEqual(load_agent('product-owner')['mode'],'primary')
+type JsonValue = None | bool | int | float | str | list[JsonValue] | dict[
+    str, JsonValue
+]
+type JsonObject = dict[str, JsonValue]
 
-    def test_official_skills_replaces_custom_dbt_and_keeps_quality(self):
-        self.assertFalse((ROOT/'.opencode/skills/dbt-fido-model').exists())
-        self.assertTrue((ROOT/'.opencode/rules/dbt-standards.md').exists())
-        self.assertTrue((ROOT/'.opencode/skills/transformation-quality/SKILL.md').exists())
-        ae=load_agent('analytics-engineer')['permission']['skill']
-        self.assertNotIn('dbt-fido-model',ae)
-        self.assertEqual(ae['dbt-creating-dbt-models'],'allow')
-        self.assertEqual(ae['dbt-testing-dbt-models'],'allow')
-        de=load_agent('data-engineer')['permission']['skill']
-        self.assertEqual(de['dagster-expert'],'allow')
-        da=load_agent('data-analyst')['permission']['skill']
-        self.assertEqual(da['marimo-pair'],'allow')
-        self.assertFalse((ROOT/'.opencode/tools/altimate/install-skills.mjs').exists())
 
-    def test_only_motherduck_mcp(self):
-        obj=json.loads((ROOT/'.opencode/opencode.json').read_text())
-        self.assertEqual(set(obj['mcp']), {'motherduck'})
-        self.assertTrue(obj['mcp']['motherduck']['enabled'])
-        for agent in (ROOT/'.opencode/agents').glob('*.md'):
-            rules=load_agent(agent.stem)['permission']
-            self.assertFalse(any(k.startswith('dlt*') for k in rules),agent.name)
+def load_json(path: Path) -> JsonObject:
+    """Load a JSON object from disk.
 
-    def test_dlt_cli_first_skills_do_not_require_external_mcp(self):
-        for name in ['dlt-setup-secrets','dlt-toolkit-dispatch','dlt-create-filesystem-pipeline','dlt-create-rest-api-pipeline','dlt-create-sql-database-pipeline','dlt-validate-data']:
-            skill=(ROOT/'.opencode/skills'/name/'SKILL.md').read_text()
-            self.assertNotIn('dlt-workspace-mcp',skill,name)
-            self.assertNotIn('secrets_update_fragment',skill,name)
-        self.assertIn('Azure Blob', (ROOT/'.opencode/rules/dlt-workflows.md').read_text())
+    Parameters
+    ----------
+    path : Path
+        JSON file to read.
 
-    def test_whole_analyst_workspace_is_ignored(self):
-        rules=(ROOT/'.opencode/.gitignore.snippet').read_text().splitlines()
-        self.assertIn('/analysis/',rules)
-        self.assertIn('/.analysis/',rules)
-        self.assertIn('analysis/**',load_agent('data-analyst')['permission']['edit'])
-        self.assertEqual(load_agent('data-analyst')['permission']['bash']['git add*'],'deny')
-        self.assertEqual(load_agent('data-analyst')['permission']['bash']['git commit*'],'deny')
-        text=(ROOT/'.opencode/rules/notebooks.md').read_text()
-        self.assertIn('entire workspace is Git-ignored',text)
-        self.assertIn('do not commit notebooks',text)
+    Returns
+    -------
+    JsonObject
+        Parsed JSON object.
+    """
+    return cast(JsonObject, json.loads(path.read_text()))
 
-    def test_orchestrator_paths(self):
-        p=ROOT/'.opencode/agents/product-owner.md'
-        t=p.read_text()
-        self.assertIn('mode: primary',t)
-        self.assertIn('Investigation path',t)
-        self.assertIn('Engineering change path',t)
-        self.assertIn('No formal engineering plan',t)
-        self.assertIn('invoke `reviewer`',t)
-        for name in ['explore','notebook']:
-            c=(ROOT/'.opencode/commands'/f'{name}.md').read_text()
-            self.assertIn('agent: data-analyst',c)
-        self.assertIn('approval',t)
-        self.assertIn('Product Owner',t)
-        self.assertIn('user approval',t)
 
-    def test_no_stale_coordinator_in_active_configuration(self):
-        for base in ['AGENTS.md','.opencode/opencode.json']:
-            self.assertNotIn('data-plan',(ROOT/base).read_text(),base)
-            self.assertNotIn('data-orchestrator',(ROOT/base).read_text(),base)
-        for folder in ['.opencode/agents','.opencode/commands','.opencode/rules','.opencode/skills','.agents/skills']:
-            for path in (ROOT/folder).rglob('*'):
-                if path.is_file() and path.suffix in {'.md','.json'}:
-                    self.assertNotIn('data-plan',path.read_text(),str(path))
-                    self.assertNotIn('data-orchestrator',path.read_text(),str(path))
+def load_frontmatter(path: Path) -> JsonObject:
+    """Load YAML frontmatter from a Markdown file.
 
-    def test_eight_custom_roles(self): self.assertEqual(len(list((ROOT/'.opencode/agents').glob('*.md'))),8)
-    def test_analyst_root_only(self):
-        p=load_agent('data-analyst')['permission']['edit']
-        self.assertEqual(permits(p,'analysis/a.py'),'allow')
-        self.assertEqual(permits(p,'transformation/a.sql'),'deny')
-    def test_analytics_independent(self):
-        p=load_agent('analytics-engineer')['permission']['edit']
-        self.assertEqual(permits(p,'analysis/a.py'),'deny')
-        self.assertEqual(permits(p,'transformation/models/a.sql'),'allow')
-        self.assertEqual(permits(p,'transformation/guides/db/a/guide.md'),'allow')
-        self.assertEqual(permits(p,'transformation/guides/sync.sh'),'deny')
-    def test_planner_context(self):
-        p=load_agent('product-owner')['permission']
-        self.assertEqual(p['motherduck*get_query_guide'],'allow')
-        self.assertEqual(p['motherduck*query'],'ask')
-        self.assertEqual(permits(p['edit'],'transformation/models/a.sql'),'deny')
-    def test_no_guide_mutation_override(self):
-        for path in (ROOT/'.opencode/agents').glob('*.md'):
-            p=load_agent(path.stem)['permission']
-            for key,value in p.items():
-                if any(x in key for x in ['create_guide','update_guide','edit_guide_content']):
-                    self.assertEqual(value,'deny')
-    def test_guide_commands_no_publication(self):
-        t=(ROOT/'.opencode/commands/guide-publish.md').read_text()
-        self.assertIn('does NOT publish',t)
-    def test_obsolete_guide_tree_removed(self):
-        self.assertFalse((ROOT/'documentation/warehouse-guides').exists())
-        self.assertFalse((ROOT/'tools/guides').exists())
-    def test_quality_owner(self):
-        de=load_agent('data-engineer')['permission']['skill']
-        ae=load_agent('analytics-engineer')['permission']['skill']
-        self.assertEqual(de['dlt-setup-data-quality'],'allow')
-        self.assertNotIn('dlt-setup-data-quality',ae)
-        self.assertEqual(ae['transformation-quality'],'allow')
-    def test_runtime_eligible_roles(self):
-        for p in (ROOT/'.opencode/agents').glob('*.md'):
-            bash=load_agent(p.stem)['permission'].get('bash',{})
-            value=bash.get('python .opencode/tools/dbt/run.py*') if isinstance(bash,dict) else bash
-            if p.stem=='analytics-engineer': self.assertEqual(value,'ask')
-            else: self.assertNotEqual(value,'allow')
-    def test_reviewer_no_edit(self): self.assertEqual(load_agent('reviewer')['permission']['edit'],'deny')
-    def test_policy_disabled(self):
-        p=json.loads((ROOT/'.opencode/tools/dbt/agent-policy.example.json').read_text())
-        self.assertFalse(p['enabled']); self.assertFalse(p['boundary_verified_by_user'])
-    def test_no_stale_notebook_path_in_active_config(self):
-        for base in ['.opencode/agents','.opencode/commands','.opencode/rules','.opencode/skills']:
-            for p in (ROOT/base).rglob('*'):
-                if p.is_file() and p.suffix in {'.md','.json','.py'}:
-                    self.assertNotIn('transformation/analysis',p.read_text(),str(p))
-    def test_all_frontmatter_parses(self):
-        for folder in ['.opencode/agents','.opencode/commands','.opencode/skills','.agents/skills']:
-            for p in (ROOT/folder).rglob('*.md'):
-                t=p.read_text()
-                if t.startswith('---\n'): self.assertIsInstance(yaml.safe_load(t.split('---',2)[1]),dict)
-    def test_commands_use_existing_agents(self):
-        names={p.stem for p in (ROOT/'.opencode/agents').glob('*.md')}|{'plan','build'}
-        for p in (ROOT/'.opencode/commands').glob('*.md'):
-            h=yaml.safe_load(p.read_text().split('---',2)[1])
-            self.assertIn(h['agent'],names)
-    def test_no_generic_guide_validator_in_active_instructions(self):
-        for folder in ['.opencode/agents','.opencode/commands','.opencode/rules','.opencode/skills']:
-            for p in (ROOT/folder).rglob('*.md'):
-                self.assertNotIn('tools/guides/check.mjs',p.read_text())
-    def test_direct_dbt_denied(self):
-        p=json.loads((ROOT/'.opencode/opencode.json').read_text())['permission']['bash']
-        self.assertEqual(permits(p,'dbt build --target prod'),'deny')
-        self.assertEqual(permits(p,'python .opencode/tools/dbt/run.py build'),'deny')
-    def test_no_unverified_dlt_bug_workaround(self):
-        for name in ['dlt-setup-data-quality','dlt-define-data-quality-checks','dlt-run-data-quality','dlt-review-data-quality']:
-            t=(ROOT/'.opencode/skills'/name/'SKILL.md').read_text()
-            self.assertNotIn('dlt license issue',t)
-            self.assertNotIn('h["args"]["columns"][0]',t)
+    Parameters
+    ----------
+    path : Path
+        Markdown file with a leading frontmatter block.
 
-if __name__=='__main__': unittest.main()
+    Returns
+    -------
+    JsonObject
+        Parsed frontmatter mapping.
+
+    Raises
+    ------
+    ValueError
+        If the file has no frontmatter block or it is not a mapping.
+    """
+    text = path.read_text()
+    if not text.startswith("---\n"):
+        raise ValueError(f"Missing frontmatter: {path}")
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        raise ValueError(f"Unclosed frontmatter: {path}")
+    metadata = yaml.safe_load(parts[1])
+    if not isinstance(metadata, dict):
+        raise ValueError(f"Frontmatter is not a mapping: {path}")
+    return cast(JsonObject, metadata)
+
+
+def load_agent(agent_id: str) -> JsonObject:
+    """Load one custom agent's frontmatter.
+
+    Parameters
+    ----------
+    agent_id : str
+        OpenCode agent identifier.
+
+    Returns
+    -------
+    JsonObject
+        Agent frontmatter mapping.
+    """
+    return load_frontmatter(AGENTS_DIR / f"{agent_id}.md")
+
+
+def permission_rules(*sources: JsonObject) -> list[JsonObject]:
+    """Collect V2 permission rules from configuration mappings.
+
+    Parameters
+    ----------
+    *sources : JsonObject
+        Shared or agent-specific configuration mappings.
+
+    Returns
+    -------
+    list[JsonObject]
+        Ordered permission rules.
+
+    Raises
+    ------
+    TypeError
+        If a permissions value or rule has an invalid shape.
+    """
+    rules: list[JsonObject] = []
+    for source in sources:
+        value = source.get("permissions")
+        if value is None:
+            continue
+        if not isinstance(value, list):
+            raise TypeError("permissions must be a list")
+        for item in value:
+            if not isinstance(item, dict):
+                raise TypeError("each permission rule must be an object")
+            rules.append(cast(JsonObject, item))
+    return rules
+
+
+def effect_for(rules: list[JsonObject], action: str, resource: str) -> str | None:
+    """Resolve the last matching effect for an action and resource.
+
+    Parameters
+    ----------
+    rules : list[JsonObject]
+        Ordered permission rules.
+    action : str
+        Action to match.
+    resource : str
+        Resource to match.
+
+    Returns
+    -------
+    str | None
+        Last matching effect, or None when no rule matches.
+    """
+    result: str | None = None
+    for rule in rules:
+        action_pattern = str(rule.get("action", ""))
+        resource_pattern = str(rule.get("resource", ""))
+        matched_resource = resource
+        if action in {"read", "edit", "external_directory"}:
+            resource_pattern = expanduser(resource_pattern)
+            matched_resource = expanduser(matched_resource)
+        if fnmatchcase(action, action_pattern) and fnmatchcase(
+            matched_resource, resource_pattern
+        ):
+            effect = rule.get("effect")
+            if isinstance(effect, str):
+                result = effect
+    return result
+
+
+def test_agent_inventory_and_models() -> None:
+    """The intended primary agents, reviewers and model pins are present."""
+    config = load_json(CONFIG_PATH)
+    agents = cast(JsonObject, config["agents"])
+    build = cast(JsonObject, agents["build"])
+    assert config["default_agent"] == "build"
+    assert build["model"] == "mistral/mistral-5-nano"
+    assert cast(JsonObject, agents["general"])["disabled"] is True
+    assert cast(JsonObject, agents["explore"])["disabled"] is True
+
+    expected_files = {
+        "ask.md",
+        "engineer.md",
+        "review-deepseek.md",
+        "review-glm.md",
+        "security-reviewer-mistral-large-4.md",
+    }
+    assert {path.name for path in AGENTS_DIR.glob("*.md")} == expected_files
+    assert not (AGENTS_DIR / "build.md").exists()
+    assert not (AGENTS_DIR / "plan.md").exists()
+    assert load_agent("engineer")["mode"] == "primary"
+    assert load_agent("engineer")["model"] == "mistral/mistral-5-flash"
+    assert load_agent("ask")["mode"] == "primary"
+
+
+@pytest.mark.parametrize(
+    ("agent_id", "model"),
+    [
+        ("review-glm", "mistral/zai-glm-5-3-flash#high"),
+        ("review-deepseek", "mistral/deepseek-v4-1-flash-1017#high"),
+        ("security-reviewer-mistral-large-4", "mistral/mistral-large-4"),
+    ],
+)
+def test_reviewer_identity(agent_id: str, model: str) -> None:
+    """Each reviewer has the requested model and a read-only subagent role."""
+    agent = load_agent(agent_id)
+    assert agent["mode"] == "subagent"
+    assert agent["model"] == model
+    rules = permission_rules(load_json(CONFIG_PATH), agent)
+    assert effect_for(rules, "edit", "ingestion/example.py") == "deny"
+    assert effect_for(rules, "subagent", "review-glm") == "deny"
+    assert effect_for(rules, "execute", "*") == "deny"
+
+
+def test_engineer_permission_parity_with_build() -> None:
+    """Build and Engineer resolve the same standard implementation permissions."""
+    config = load_json(CONFIG_PATH)
+    agents = cast(JsonObject, config["agents"])
+    build = cast(JsonObject, agents["build"])
+    builtin_build = cast(
+        JsonObject,
+        {"permissions": [{"action": "question", "resource": "*", "effect": "allow"}]},
+    )
+    build_rules = permission_rules(config, builtin_build, build)
+    engineer_rules = permission_rules(config, load_agent("engineer"))
+    checks = [
+        ("read", ".env"),
+        ("read", "README.md"),
+        ("read", "service.json"),
+        ("read", "/home/zak/.ssh/id_rsa"),
+        ("edit", "ingestion/example.py"),
+        ("edit", "analysis/example.py"),
+        ("shell", "uv run pytest -q"),
+        ("shell", "dbt build"),
+        ("shell", "git push --force"),
+        ("shell", "head .env"),
+        ("shell", "lsof"),
+        (
+            "shell",
+            "python .opencode/tools/dbt/run.py compile --actor implementer --session demo --select example",
+        ),
+        ("external_directory", "/home/zak/.ssh/id_rsa"),
+        ("external_directory", "/home/zak/.config/opencode/rules/data-access.md"),
+        ("execute", "*"),
+        ("skill", "dbt-creating-dbt-models"),
+        ("webfetch", "https://opencode.ai/docs"),
+        ("question", "*"),
+    ]
+    for action, resource in checks:
+        assert effect_for(build_rules, action, resource) == effect_for(
+            engineer_rules, action, resource
+        ), (action, resource)
+
+
+def test_only_engineer_can_launch_reviewers() -> None:
+    """Reviewer delegation is restricted to Engineer and the three named reviewers."""
+    config = load_json(CONFIG_PATH)
+    agents = cast(JsonObject, config["agents"])
+    build_rules = permission_rules(config, cast(JsonObject, agents["build"]))
+    engineer_rules = permission_rules(config, load_agent("engineer"))
+    ask_rules = permission_rules(config, load_agent("ask"))
+    reviewer_ids = [
+        "review-glm",
+        "review-deepseek",
+        "security-reviewer-mistral-large-4",
+    ]
+    for reviewer_id in reviewer_ids:
+        assert effect_for(build_rules, "subagent", reviewer_id) == "deny"
+        assert effect_for(ask_rules, "subagent", reviewer_id) == "deny"
+        assert effect_for(engineer_rules, "subagent", reviewer_id) == "allow"
+    assert effect_for(engineer_rules, "subagent", "general") == "deny"
+
+
+def test_command_targets() -> None:
+    """Every command targets an existing primary agent in the current session."""
+    expected_agents = {
+        "review.md": "engineer",
+        "review-security.md": "engineer",
+        "guide-review.md": "engineer",
+        "new-model.md": "plan",
+        "new-pipeline.md": "plan",
+        "explore.md": "build",
+        "notebook.md": "build",
+        "adr.md": "engineer",
+        "check-model.md": "engineer",
+        "guide-draft.md": "engineer",
+        "guide-publish.md": "engineer",
+        "guide-validate.md": "engineer",
+        "guide-read.md": "ask",
+    }
+    assert {path.name for path in COMMANDS_DIR.glob("*.md")} == set(expected_agents)
+    for filename, expected_agent in expected_agents.items():
+        metadata = load_frontmatter(COMMANDS_DIR / filename)
+        assert metadata["agent"] == expected_agent, filename
+        assert metadata["subagent"] is False, filename
+        assert "subtask" not in metadata, filename
+
+
+def test_skills_are_available_on_demand() -> None:
+    """No custom agent retains a role-based skill deny list."""
+    config = load_json(CONFIG_PATH)
+    agents = cast(JsonObject, config["agents"])
+    sources = [config, cast(JsonObject, agents["build"])]
+    sources.extend(load_agent(path.stem) for path in AGENTS_DIR.glob("*.md"))
+    for source in sources:
+        assert "permission" not in source
+        rules = permission_rules(source)
+        assert effect_for(rules, "skill", "dbt-creating-dbt-models") != "deny"
+        assert effect_for(rules, "skill", "marimo-build-notebook") != "deny"
+
+
+def test_safety_permissions_are_preserved() -> None:
+    """Shared safety denies and explicit development-runner approvals remain intact."""
+    config = load_json(CONFIG_PATH)
+    shared = permission_rules(config)
+    assert effect_for(shared, "read", ".env") == "deny"
+    assert effect_for(shared, "read", "profiles.yml") == "deny"
+    assert effect_for(shared, "read", "service.json") == "deny"
+    assert effect_for(shared, "read", "/home/zak/.ssh/id_rsa") == "deny"
+    assert effect_for(shared, "read", ".opencode.tgz") == "deny"
+    assert effect_for(shared, "external_directory", "/home/zak/.ssh/id_rsa") == "ask"
+    assert (
+        effect_for(
+            shared,
+            "external_directory",
+            "/home/zak/.config/opencode/rules/data-access.md",
+        )
+        == "allow"
+    )
+    assert effect_for(shared, "execute", "*") == "ask"
+    assert effect_for(shared, "shell", "head .env") == "ask"
+    assert effect_for(shared, "shell", "lsof") == "ask"
+    assert effect_for(shared, "shell", "dbt build --target prod") == "deny"
+    assert effect_for(shared, "shell", "git push --force") == "deny"
+    assert effect_for(shared, "shell", "make guides-push") == "deny"
+    assert effect_for(shared, "edit", ".opencode/opencode.json") == "deny"
+    assert effect_for(shared, "edit", "AGENTS.md") == "deny"
+
+    agents = cast(JsonObject, config["agents"])
+    build_rules = permission_rules(config, cast(JsonObject, agents["build"]))
+    engineer_rules = permission_rules(config, load_agent("engineer"))
+    runner = "python .opencode/tools/dbt/run.py compile --actor implementer --session demo --select example"
+    assert effect_for(build_rules, "shell", runner) == "ask"
+    assert effect_for(engineer_rules, "shell", runner) == "ask"
+    for agent_id in ["review-glm", "review-deepseek"]:
+        reviewer_rules = permission_rules(config, load_agent(agent_id))
+        reviewer_runner = runner.replace("implementer", "reviewer")
+        assert effect_for(reviewer_rules, "shell", reviewer_runner) == "ask"
+        assert effect_for(reviewer_rules, "shell", "head .env") == "deny"
+
+    security_rules = permission_rules(
+        config, load_agent("security-reviewer-mistral-large-4")
+    )
+    assert (
+        effect_for(security_rules, "shell", runner.replace("implementer", "reviewer"))
+        == "deny"
+    )
+    assert (
+        effect_for(permission_rules(config, load_agent("ask")), "execute", "*")
+        == "deny"
+    )
+    plan_rules = permission_rules(config, cast(JsonObject, agents["plan"]))
+    assert effect_for(plan_rules, "execute", "*") == "deny"
+
+    policy = load_json(
+        ROOT / ".opencode" / "tools" / "dbt" / "agent-policy.example.json"
+    )
+    assert policy["enabled"] is False
+    assert policy["boundary_verified_by_user"] is False
+
+
+def test_motherduck_boundaries() -> None:
+    """Metadata is readable, queries need approval and mutations remain denied."""
+    rules = permission_rules(load_json(CONFIG_PATH))
+    assert effect_for(rules, "motherduck_list_tables", "*") == "allow"
+    assert effect_for(rules, "motherduck_get_guide", "*") == "allow"
+    assert effect_for(rules, "motherduck_query", "*") == "ask"
+    assert effect_for(rules, "motherduck_query_rw", "*") == "deny"
+    assert effect_for(rules, "motherduck_update_guide", "*") == "deny"
+
+
+def test_v2_config_and_mcp_shape() -> None:
+    """The project config uses V2 fields and configures only MotherDuck MCP."""
+    config = load_json(CONFIG_PATH)
+    assert "permission" not in config
+    assert "agent" not in config
+    mcp = cast(JsonObject, config["mcp"])
+    servers = cast(JsonObject, mcp["servers"])
+    assert set(servers) == {"motherduck"}
+    motherduck = cast(JsonObject, servers["motherduck"])
+    assert motherduck["disabled"] is False
+    assert "enabled" not in motherduck
+
+
+def test_no_stale_role_routing_in_active_instructions() -> None:
+    """Active instructions do not route work to removed implementation roles."""
+    stale_pattern = re.compile(
+        r"(?<![\w-])(?:product-owner|data-engineer|analytics-engineer|data-analyst|"
+        r"data-architect|data-orchestrator|data-plan|security-reviewer|`reviewer`)(?![\w-])",
+        re.IGNORECASE,
+    )
+    files = [ROOT / "AGENTS.md"]
+    for directory in [
+        AGENTS_DIR,
+        COMMANDS_DIR,
+        RULES_DIR,
+        SKILLS_DIR,
+        DOCS_DIR,
+        ROOT / "documentation",
+    ]:
+        files.extend(directory.rglob("*.md"))
+    for path in files:
+        relative = path.relative_to(ROOT)
+        if (
+            "history" in relative.parts
+            or "reference" in relative.parts
+            or "adr" in relative.parts
+        ):
+            continue
+        assert not stale_pattern.search(path.read_text()), str(path)
+
+
+def test_adrs_mark_superseded_role_names() -> None:
+    """Historical ADR role names are explicitly marked as superseded."""
+    stale_pattern = re.compile(
+        r"(?<![\w-])(?:product-owner|data-engineer|analytics-engineer|data-analyst|"
+        r"data-architect|data-orchestrator|data-plan|security-reviewer|`reviewer`)(?![\w-])",
+        re.IGNORECASE,
+    )
+    checked = 0
+    for path in (ROOT / "documentation" / "adr").glob("*.md"):
+        text = path.read_text()
+        if stale_pattern.search(text):
+            checked += 1
+            assert "Historical role names" in text, str(path)
+            assert "superseded specialist setup" in text, str(path)
+    assert checked > 0
+
+
+def test_safety_document_covers_user_actions() -> None:
+    """The safety register addresses boundaries that configuration cannot enforce."""
+    document = (DOCS_DIR / "safety-boundaries.md").read_text()
+    for phrase in [
+        "Agent choice is not a security boundary",
+        "Global configuration affects every project",
+        "not OS isolation",
+        "Production identity and credential removal require verification",
+        "not a sandbox",
+        "Personal data and model providers",
+        "Git ignore is not access control or backup",
+        "Backup and recovery remain operator responsibilities",
+        "external_directory",
+        "service.json",
+        "Guide publication requires verified CI",
+    ]:
+        assert phrase in document
+
+
+def test_frontmatter_parses() -> None:
+    """Agent, command and skill entrypoint frontmatter remains valid YAML."""
+    paths = list(AGENTS_DIR.glob("*.md")) + list(COMMANDS_DIR.glob("*.md"))
+    paths.extend(SKILLS_DIR.glob("*/SKILL.md"))
+    for path in paths:
+        metadata = load_frontmatter(path)
+        assert isinstance(metadata, dict), str(path)
+        if path.name == "SKILL.md" and path.parent.parent == SKILLS_DIR:
+            assert metadata["name"] == path.parent.name, str(path)

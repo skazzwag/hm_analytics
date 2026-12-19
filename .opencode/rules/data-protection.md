@@ -58,8 +58,8 @@ personal data.
 
 ## New data flows (DPIA-lite)
 
-For each new partner API feed or new personal-data category, run a short check
-with the data architect and record it in the PR description:
+For each new partner API feed or new personal-data category, Build or Engineer
+runs a short check with the data owner and records it in the PR description:
 
 1. What personal data, which fields, and roughly what volume.
 2. Why it is needed (purpose) and the lawful basis, confirmed with the data
@@ -70,6 +70,7 @@ with the data architect and record it in the PR description:
 
 ## Review hooks
 
-- `reviewer`: a new personal-data column without a stated purpose is a finding.
-- `security-reviewer`: full security and data-protection checks for any change
-  in its scope of engagement.
+- `review-glm` and `review-deepseek`: a new personal-data column without a
+  stated purpose is a finding.
+- `security-reviewer-mistral-large-4`: full security and data-protection checks
+  for any change in its scope of engagement.

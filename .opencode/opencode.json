@@ -1,73 +1,111 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "build",
-  "permission": {
-    "read": {
-      "*": "allow",
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow",
-      "*.secrets.toml": "deny",
-      "**/.dlt/secrets.toml": "deny",
-      "**/.motherduck/**": "deny",
-      "**/.duckdb/stored_secrets/**": "deny",
-      "**/.aws/credentials": "deny",
-      "**/profiles.yml": "deny"
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "~/.config/opencode/**", "effect": "allow" },
+    { "action": "execute", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.secrets.toml", "effect": "deny" },
+    { "action": "read", "resource": "**/.dlt/secrets.toml", "effect": "deny" },
+    { "action": "read", "resource": "**/.motherduck/**", "effect": "deny" },
+    { "action": "read", "resource": "**/.duckdb/stored_secrets/**", "effect": "deny" },
+    { "action": "read", "resource": "**/.aws/credentials", "effect": "deny" },
+    { "action": "read", "resource": "profiles.yml", "effect": "deny" },
+    { "action": "read", "resource": "**/profiles.yml", "effect": "deny" },
+    { "action": "read", "resource": "~/.ssh/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.kube/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.docker/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.netrc", "effect": "deny" },
+    { "action": "read", "resource": "~/.pgpass", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.azure/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/gh/**", "effect": "deny" },
+    { "action": "read", "resource": "*.tgz", "effect": "deny" },
+    { "action": "read", "resource": "**/*.tgz", "effect": "deny" },
+    { "action": "read", "resource": "**/*.key", "effect": "deny" },
+    { "action": "read", "resource": "**/credentials*.json", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff*", "effect": "allow" },
+    { "action": "shell", "resource": "git log*", "effect": "allow" },
+    { "action": "shell", "resource": "git show*", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse*", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree list*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run pytest*", "effect": "allow" },
+    { "action": "shell", "resource": "PYTHONPATH=. uv run pytest*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run dg check yaml*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run dg check toml*", "effect": "allow" },
+    { "action": "shell", "resource": "PYTHONPATH=. uv run dg check yaml*", "effect": "allow" },
+    { "action": "shell", "resource": "PYTHONPATH=. uv run dg check toml*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run black*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run flake8*", "effect": "allow" },
+    { "action": "shell", "resource": "uv run isort*", "effect": "allow" },
+    { "action": "shell", "resource": "dbt*", "effect": "deny" },
+    { "action": "shell", "resource": "uv run dbt*", "effect": "deny" },
+    { "action": "shell", "resource": "uv run --*dbt*", "effect": "deny" },
+    { "action": "shell", "resource": "python* -m dbt*", "effect": "deny" },
+    { "action": "shell", "resource": "altimate-dbt*", "effect": "deny" },
+    { "action": "shell", "resource": "altimate-code run*", "effect": "deny" },
+    { "action": "shell", "resource": "altimate run*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "python .opencode/tools/dbt/run.py*", "effect": "deny" },
+    { "action": "shell", "resource": "make guides-push*", "effect": "deny" },
+    { "action": "shell", "resource": "motherduck guide push*", "effect": "deny" },
+    { "action": "shell", "resource": "motherduck guide delete*", "effect": "deny" },
+    { "action": "shell", "resource": "transformation/guides/sync.sh*", "effect": "deny" },
+    { "action": "motherduck*", "resource": "*", "effect": "deny" },
+    { "action": "motherduck*get_query_guide", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_guides", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*get_guide", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_guide_versions", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*search_catalog", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_databases", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_tables", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_views", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*list_macros", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*ask_docs_question", "resource": "*", "effect": "allow" },
+    { "action": "motherduck*query", "resource": "*", "effect": "ask" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "~/.config/opencode/**", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/**", "effect": "deny" },
+    { "action": "edit", "resource": ".agents/**", "effect": "deny" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.json", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode/tools/dbt/**", "effect": "deny" },
+    { "action": "read", "resource": "service.json", "effect": "deny" },
+    { "action": "read", "resource": "**/service.json", "effect": "deny" }
+  ],
+  "agents": {
+    "build": {
+      "model": "mistral/mistral-5-nano",
+      "permissions": [
+        { "action": "shell", "resource": "python .opencode/tools/dbt/run.py*", "effect": "ask" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
     },
-    "bash": {
-      "*": "ask",
-      "git status*": "allow",
-      "git diff*": "allow",
-      "git log*": "allow",
-      "git show*": "allow",
-      "git worktree list*": "allow",
-      "uv run pytest*": "allow",
-      "PYTHONPATH=. uv run pytest*": "allow",
-      "uv run dg check yaml*": "allow",
-      "uv run dg check toml*": "allow",
-      "PYTHONPATH=. uv run dg check yaml*": "allow",
-      "PYTHONPATH=. uv run dg check toml*": "allow",
-      "uv run black*": "allow",
-      "uv run flake8*": "allow",
-      "uv run isort*": "allow",
-      "ls*": "allow",
-      "head*": "allow",
-      "tail*": "allow",
-      "wc*": "allow",
-      "grep*": "allow",
-      "sort*": "allow",
-      "uniq*": "allow",
-      "dbt*": "deny",
-      "uv run dbt*": "deny",
-      "uv run --*dbt*": "deny",
-      "python* -m dbt*": "deny",
-      "altimate-dbt*": "deny",
-      "altimate-code run*": "deny",
-      "altimate run*": "deny",
-      "git push --force*": "deny",
-      "git push -f*": "deny",
-      "python .opencode/tools/dbt/run.py*": "deny",
-      "make guides-push*": "deny",
-      "motherduck guide push*": "deny",
-      "motherduck guide delete*": "deny",
-      "transformation/guides/sync.sh*": "deny"
+    "plan": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "~/.opencode/plan/**", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "deny" }
+      ]
     },
-    "motherduck*": "deny",
-    "edit": {
-      "*": "ask",
-      "~/.config/opencode/**": "deny",
-      ".opencode/**": "deny",
-      ".agents/**": "deny",
-      "AGENTS.md": "deny",
-      "opencode.json": "deny",
-      ".opencode/tools/dbt/**": "deny"
-    }
+    "general": { "disabled": true },
+    "explore": { "disabled": true }
   },
   "mcp": {
-    "motherduck": {
-      "type": "remote",
-      "url": "https://api.motherduck.com/mcp",
-      "enabled": true
+    "servers": {
+      "motherduck": {
+        "type": "remote",
+        "url": "https://api.motherduck.com/mcp",
+        "disabled": false
+      }
     }
   },
   "watcher": {
@@ -79,15 +117,5 @@
       "**/.analysis/**",
       "**/.cursor/**"
     ]
-  },
-  "agent": {
-    "plan": {
-      "permission": {
-        "edit": {
-          "*": "deny",
-          "~/.opencode/plan/**": "allow"
-        }
-      }
-    }
   }
 }

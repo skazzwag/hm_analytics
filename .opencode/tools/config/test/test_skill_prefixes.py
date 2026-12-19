@@ -44,17 +44,14 @@ class SkillPrefixTests(unittest.TestCase):
             self.assertIn('**Primary tool:**',body)
             self.assertLess(body.index('**Primary tool:**'),body.index('\n## ') if '\n## ' in body else len(body))
 
-    def test_agent_allowlisted_skill_ids_all_exist_locally_or_as_vendor_skill(self):
-        local = {p.name for p in BASE.iterdir() if p.is_dir()}
-        external = {p.name for p in (ROOT/'.agents/skills').iterdir() if p.is_dir()} if (ROOT/'.agents/skills').is_dir() else set()
-        # All nine official skills are bundled in .opencode/skills; no external installer required.
+    def test_agents_have_no_v1_or_skill_permission_lists(self):
         for path in (ROOT/'.opencode/agents').glob('*.md'):
             info = yaml.safe_load(path.read_text().split('---',2)[1])
-            permissions=info.get('permission',{}).get('skill',{})
-            if isinstance(permissions,str): continue
-            for key,decision in permissions.items():
-                if decision == 'allow' and key != '*':
-                    self.assertIn(key,local|external,(path,key))
+            self.assertNotIn('permission', info, path)
+            rules = info.get('permissions', [])
+            self.assertIsInstance(rules, list, path)
+            for rule in rules:
+                self.assertNotEqual(rule.get('action'), 'skill', (path, rule))
 
     def test_no_legacy_identifiers_in_active_configuration(self):
         old=set(MAPPING)

@@ -1,4 +1,8 @@
-# Validation — complete official specialist skills bundle (2026-11-01)
+# Historical validation — superseded (2026-11-01)
+
+> **Superseded evidence:** This section describes the earlier specialist-role bundle, not the 2026-12-19 Build/Engineer consolidation. Its MCP names, role counts and test totals are historical and must not be used as current verification.
+
+# Original validation — complete official specialist skills bundle (2026-11-01)
 
 ## Contents and provenance
 

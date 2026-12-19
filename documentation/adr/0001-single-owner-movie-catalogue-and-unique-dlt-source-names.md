@@ -1,5 +1,7 @@
 # ADR 0001: Single owner for `movie_catalogue` and unique dlt source names
 
+> **Role-name note (2026-12-19):** Historical role names in this ADR refer to the superseded specialist setup. For current work, Build handles quick approved edits; Engineer owns complex/tracked implementation and coordinates independent review.
+
 - **Status:** Superseded by ADR 0002 (originally Accepted 2026-11-08)
 - **Date:** 2026-11-08
 - **Amendment (2026-12-19):** the `dataset_name="raw"` aspect of this ADR (Decision:

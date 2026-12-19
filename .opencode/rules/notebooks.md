@@ -39,4 +39,4 @@ Do not copy legacy `vegafusion.runtime.set_connection(...)`, `vf.enable()` or `t
 
 ## Guide ownership
 
-Read Guides; do not publish them from an analyst notebook. Return durable, evidence-backed candidates to analytics-engineer. Keep session-specific observations in the analysis, not automatically in shared warehouse context. The supplied README establishes transformation/guides/ as Git source, with CI-only publication; see .opencode/docs/warehouse-guides.md. Actual PR scripts still need inspection.
+Read Guides; do not publish them from an analysis notebook. Record durable, evidence-backed candidates for later Engineer review and approved canonical editing. Keep session-specific observations in the analysis, not automatically in shared warehouse context. The supplied README establishes transformation/guides/ as Git source; publication requires verified project CI, and missing implementation means blocked. See .opencode/docs/warehouse-guides.md. Actual PR scripts still need inspection.

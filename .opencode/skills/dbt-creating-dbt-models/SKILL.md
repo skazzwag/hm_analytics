@@ -10,7 +10,7 @@ description: |
 ---
 
 > **Primary tool:** dbt Core; standalone Altimate data-engineering workflow.
-> **Project override:** Repository `AGENTS.md`, `.opencode/rules/dbt-standards.md`, and `.opencode/rules/dbt-execution.md` take precedence over generic examples below. Execute dbt **only** through the separately enabled, approved development-only `python .opencode/tools/dbt/run.py` wrapper. Never run raw `dbt`, `altimate-dbt`, the dbt Python API, Dagster to invoke dbt, or another Altimate agent. If that runner is unavailable, request traceable human/CI artifacts. Use `altimate-sql-analysis` for checks/lineage on current compiled SQL. MotherDuck Guides are Git-authored under `transformation/guides/` and CI-only published. Do not directly change published Guides.
+> **Project override:** Repository `AGENTS.md`, `.opencode/rules/dbt-standards.md`, and `.opencode/rules/dbt-execution.md` take precedence over generic examples below. Execute dbt **only** through the separately enabled, approved development-only `python .opencode/tools/dbt/run.py` wrapper. Never run raw `dbt`, `altimate-dbt`, the dbt Python API, Dagster to invoke dbt, or another Altimate agent. If that runner is unavailable, request traceable human/CI artifacts. Use `altimate-sql-analysis` for checks/lineage on current compiled SQL. MotherDuck Guides are Git-authored under `transformation/guides/` when present. Publication requires a verified project CI workflow; missing implementation means blocked. Do not directly change published Guides.
 
 
 # dbt Model Development

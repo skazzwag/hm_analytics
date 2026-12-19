@@ -1,5 +1,7 @@
 # ADR 0005: ID-ascending batch rotation for `violence_gore_summary`
 
+> **Role-name note (2026-12-19):** Historical role names in this ADR refer to the superseded specialist setup. For current work, Build handles quick approved edits; Engineer owns complex/tracked implementation and coordinates independent review.
+
 - **Status:** Accepted (2026-12-19)
 - **Date:** 2026-12-19
 - **Owner:** data-architect

@@ -53,7 +53,7 @@ documentation/                # ADRs under documentation/adr/
 
 ## Integration and analyst paths
 - analysis/: **fully Git-ignored personal analyst workspace**, with marimo notebooks, exploration plans, limited extracts and context candidates; not inside dbt. This workspace is not repository source or CI input.
-- transformation/guides/: canonical guide.md + guide.metadata.json, per supplied README; existing validate.sh/sync.sh are CI implementation, not replaced here.
+- transformation/guides/: canonical guide.md + guide.metadata.json when present, per supplied README; validate.sh/sync.sh and any CI workflow must be inspected rather than assumed.
 - Skills, agents, commands and rule files live in this repository under `.opencode/` (agents/, commands/, skills/, rules/), discovered by OpenCode at project level; they apply only inside this repository.
 - .opencode/tools/altimate/: deterministic adapter/artifact/freshness tooling.
 - .opencode/tools/dbt/: opt-in dev-only runner and tests; not a security sandbox.

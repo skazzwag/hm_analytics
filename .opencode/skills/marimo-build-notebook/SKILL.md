@@ -62,6 +62,6 @@ Configure lazy execution in marimo before running a live data cell; the supplied
 
 ## 6. Return the result and context candidates
 
-Return notebook/plan paths, completed analysis, precise lint/runtime/visual-inspection status, limitations and a reproducible user command. Send durable discoveries with source evidence to analytics-engineer via the planner. Do not edit/publish canonical Guides or make up their version format. Follow the supplied README and .opencode/docs/warehouse-guides.md; do not create a competing Guide layout.
+Return notebook/plan paths, completed analysis, precise lint/runtime/visual-inspection status, limitations and a reproducible user command. Record durable discoveries with source evidence for later Engineer review. Do not edit/publish canonical Guides or make up their version format. Follow the supplied README and .opencode/docs/warehouse-guides.md; do not create a competing Guide layout.
 
 Reference provenance and version caveats: `references/sources.md`. The templates are examples, not statements about the user's warehouse.

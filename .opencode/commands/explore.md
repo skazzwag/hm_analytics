@@ -1,10 +1,11 @@
 ---
-description: Investigate data and produce a marimo notebook with Altair charts and an evidence-backed summary.
-agent: data-analyst
+description: Investigate data and produce a marimo notebook with Altair charts.
+agent: build
+subagent: false
 ---
 
 Investigate: $ARGUMENTS
 
-Load `motherduck-explore-data`, then `marimo-build-notebook` for substantive analysis. Use marimo `.py` notebooks and Altair for every chart. Do not ask again whether I prefer text or notebooks. Write only to root `analysis/` (entire directory is Git-ignored personal scratch). This is the lightweight investigation path: no engineering plan or code review for local notebook/plan edits. Do not stage/commit these files or edit ingestion/dbt models; use an approved engineering change to promote work.
+Load `motherduck-explore-data`, then `marimo-build-notebook` for substantive analysis. Use marimo `.py` notebooks and Altair for every chart. Write only to root `analysis/`, which is Git-ignored personal scratch space. Do not stage or commit these files. This quick path has no automatic independent review; report that status explicitly.
 
-Retrieve relevant Guides and verify catalog names before approved MotherDuck MCP queries. Use an approved bounded snapshot by default; a live notebook connection needs separate approval under `data-access.md`. Report unexecuted queries or missing dependencies honestly. Return durable Guide candidates to analytics-engineer, without publishing them.
+Retrieve relevant Guides and verify catalog names before approved MotherDuck MCP queries. Use an approved bounded snapshot by default; a live notebook connection needs separate approval under `data-access.md`. Report unexecuted queries or missing dependencies honestly. Record durable Guide candidates for later Engineer review without publishing them. Promotion into tracked source requires an approved Engineer change.

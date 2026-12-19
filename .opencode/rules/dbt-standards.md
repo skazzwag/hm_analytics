@@ -54,4 +54,4 @@ Select exactly one installed tool-prefixed Altimate skill (`dbt-creating-dbt-mod
 
 Use `altimate-sql-analysis` for compiled SQL checks and column mappings. Source changes invalidate earlier compiled evidence; stale artifacts mean pending verification. The native helper is static analysis, not a dbt test runner.
 
-After model/metric/grain/join/filter/DQ changes, load `motherduck-guides` and update relevant local Guide drafts with evidence and deployment status, or state why there is no durable context change. Commit Guide content for PR review; existing CI alone publishes from main.
+After model/metric/grain/join/filter/DQ changes, load `motherduck-guides` and update relevant local Guide drafts with evidence and deployment status, or state why there is no durable context change. Commit Guide content for PR review when supported; publication requires verified project CI, and missing implementation means blocked.
