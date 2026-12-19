@@ -2,7 +2,7 @@
 description: Complex data-platform engineering with independent review coordination.
 mode: primary
 model: mistral/mistral-5-flash
-color: '#5B8DEF'
+color: '#2E8B57'
 permissions:
   - action: question
     resource: '*'

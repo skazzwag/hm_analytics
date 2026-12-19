@@ -226,7 +226,7 @@ def test_engineer_permission_parity_with_build() -> None:
             "python .opencode/tools/dbt/run.py compile --actor implementer --session demo --select example",
         ),
         ("external_directory", "/home/zak/.ssh/id_rsa"),
-        ("external_directory", "/home/zak/.config/opencode/rules/data-access.md"),
+        ("external_directory", "/home/zak/.config/opencode/opencode.json"),
         ("execute", "*"),
         ("skill", "dbt-creating-dbt-models"),
         ("webfetch", "https://opencode.ai/docs"),
@@ -326,7 +326,7 @@ def test_safety_permissions_are_preserved() -> None:
         effect_for(
             shared,
             "external_directory",
-            "/home/zak/.config/opencode/rules/data-access.md",
+            "/home/zak/.config/opencode/opencode.json",
         )
         == "allow"
     )
@@ -460,6 +460,25 @@ def test_adrs_mark_superseded_role_names() -> None:
             assert "Historical role names" in text, str(path)
             assert "superseded specialist setup" in text, str(path)
     assert checked > 0
+
+
+def test_no_legacy_project_branding_in_opencode_files() -> None:
+    """Readable OpenCode files contain no leftover legacy project branding."""
+    retired_term = "fi" + "do"
+    files = [ROOT / "AGENTS.md"]
+    files.extend((ROOT / ".opencode").rglob("*"))
+    for path in files:
+        if (
+            not path.is_file()
+            or "__pycache__" in path.parts
+            or ".pytest_cache" in path.parts
+        ):
+            continue
+        try:
+            text = path.read_text()
+        except UnicodeDecodeError:
+            continue
+        assert retired_term not in text.lower(), str(path)
 
 
 def test_safety_document_covers_user_actions() -> None:

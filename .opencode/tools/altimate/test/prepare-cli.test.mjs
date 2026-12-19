@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const script = fileURLToPath(new URL('../prepare-dbt.mjs', import.meta.url));
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'fido-prepare-cli-'));
+  const root = mkdtempSync(join(tmpdir(), 'data-prepare-cli-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const project = join(root, 'transformation');
   mkdirSync(join(project, 'models'), { recursive: true });

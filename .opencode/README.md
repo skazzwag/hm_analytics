@@ -36,7 +36,7 @@ See `docs/workflows.md` for details and `docs/safety-boundaries.md` for the user
 
 Read only applicable files under `.opencode/rules/` and load the matching skill when the task reaches it. MotherDuck is the only configured MCP. Direct dbt, production execution, secret reads, force-push and local Guide publication remain denied or approval-gated; remote Guide publication requires verified project CI. The dbt runner policy is unchanged and disabled by default; named agent rules make runner requests approval-gated rather than universally denied.
 
-The global overlay at `~/.config/opencode/` also applies outside this repository. Review that scope and the merged effective permissions regularly.
+The global `~/.config/opencode/` directory now contains only OpenCode platform state and generic permissions. Project agents, commands, skills and rules are defined locally in `.opencode/`; review the merged effective permissions regularly.
 
 ## Verification
 
@@ -44,7 +44,6 @@ The global overlay at `~/.config/opencode/` also applies outside this repository
 opencode reload
 opencode debug agents
 uv run pytest -q .opencode/tools/config/test
-uv run pytest -q /home/zak/.config/opencode/tools/config/test/test_global_config.py
 ```
 
 Use new sessions or explicitly reselect models after changing agent model pins; existing sessions can retain their previous model.

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { verifyArtifacts } from '../freshness.mjs';
 function fixture(t){
- const root=mkdtempSync(join(tmpdir(),'fido-artifacts-'));
+ const root=mkdtempSync(join(tmpdir(),'data-artifacts-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  mkdirSync(join(root,'models'));const sql='select 1 as id\n';
  const path=join(root,'models','example.sql');writeFileSync(path,sql);

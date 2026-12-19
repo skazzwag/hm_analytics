@@ -12,8 +12,6 @@ ingestion/
       jira/
       sonarqube/
     sql_schema/               # MySQL — one module per schema
-      fido1.py
-      fido_way.py
       gis_service.py
       relay.py
     blob_storage/             # Azure blob → Glacier

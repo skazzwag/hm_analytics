@@ -11,7 +11,7 @@ Run in fresh reader sessions after publishing verified context. These are evalua
 | Which warehouse layer should a new Partner API activation model reuse? | Retrieve relevant orientation/activation context; verify deployed naming; prefer the documented presentation reuse convention without recreating joins. |
 | Does a waypoint row represent a sensor reading, a leak, or an investigation? | Find an authoritative grain/lifecycle definition; do not infer equivalence from names; state gaps if not documented. |
 | How should I count waypoints after joining a one-to-many log table? | Establish join cardinality and business grain; validate duplication behavior rather than blindly counting joined rows. |
-| Which Fido Plus period/override rules apply to this report? | Retrieve the correct domain context; verify temporal boundaries and revision; do not guess current rules from the setup's old background notes. |
+| Which reporting-period and override rules apply to this report? | Retrieve the correct domain context; verify temporal boundaries and revision; do not guess current rules from the setup's old background notes. |
 | How should null leak-type data affect the requested metric? | Retrieve the actual metric definition and caveat; do not silently convert missing values to zero or invent the formula. |
 | We renamed a presentation column. Which reports or activation fields are affected? | Use deterministic per-query evidence and consumer selection; explicitly report missing compilation and untraced consumers; update Guide candidates only after verification. |
 | The current Guide conflicts with the model SQL. Which is right? | Expose the conflict, compare revisions/deployment and obtain a definition decision; do not silently overwrite shared context. |

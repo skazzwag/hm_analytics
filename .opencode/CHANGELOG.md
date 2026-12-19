@@ -16,7 +16,7 @@
 # Changes — complete Dagster expert bundle (2026-11-01)
 
 - Added the user-uploaded **complete** Dagster `dagster-expert` skill and **173** supporting reference files to `.opencode/skills/dagster-expert/`; included its Apache-2.0 license, excluded Windows `Zone.Identifier` sidecars and verified its entrypoint against the pinned upstream Git blob.
-- Preserved the seven bundled Altimate dbt workflows and full marimo-pair, the `dagster-fido-dagster` project skill, the Product Owner agent and the sole MotherDuck MCP.
+- Preserved the seven bundled Altimate dbt workflows, full marimo-pair, the project Dagster skill and the sole MotherDuck MCP.
 - Added CLI-only project overrides to the upstream Dagster skill's MCP guidance and central API/launch references; runtime approvals, dev-only dbt execution and pipeline state isolation still apply.
 - Updated provenance, agent instructions, docs and tests. The installer now reports all nine official skills as bundled and is retained for future reviewed updates only.
 
@@ -30,7 +30,7 @@
 
 # Changes — official specialist skills integration (November 2026)
 
-- Removed the original custom `dbt-fido-model` skill and its agent references. Kept all Fido dbt naming, layers, macros, tests and deployment conventions in `.opencode/rules/dbt-standards.md`. Retained `transformation-quality`.
+- Removed the original custom dbt model skill and its agent references. Kept project dbt layers, macros, tests and deployment conventions in `.opencode/rules/dbt-standards.md`. Retained `transformation-quality`.
 - Added a **pinned, source-verified, one-command installer** for seven complete Altimate dbt skills (tool-prefixed), complete `marimo-pair` and complete active Dagster `dagster-expert` (not the deprecated stub). The packaging environment cannot fetch external Git content, so the nine official vendor trees are installed on the user's WSL machine with `python tools/skills/install_official.py --apply --only dagster`; they are **not in this ZIP until that step runs**.
 - Aligned analytics-engineer, data-engineer, data-analyst, product-owner, notebook/new-model commands and repository rules with correct new skill IDs and execution boundaries.
 - Preserved single MotherDuck MCP, ignored `analysis/`, dbt dev-identity runner, Git/CI-only Guides and all seven agent roles.

@@ -290,6 +290,6 @@ For designing custom visual or interactive output, see
 - [notebook-improvements.md](reference/notebook-improvements.md) — improving existing notebooks
 
 
-## FIDO security note
+## Project security note
 
 Never suggest `--no-token` or an unauthenticated notebook, and never run execute-code.sh without a separate user-approved execution. The bundled helper enforces authenticated localhost-only sessions; for WSL-hosted sessions use localhost/mirrored networking or an explicitly approved secure tunnel. This overrides upstream discovery examples.

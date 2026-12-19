@@ -11,7 +11,7 @@ Prepared 25 October 2026. These results describe the delivered files, not a depl
 | JavaScript syntax | All helper scripts passed `node --check` | Syntax only. |
 | JSON/YAML/frontmatter audit | Passed | Config and metadata parse; skill names unique; agent modes and commands structurally consistent. |
 | Permission scenario audit | Passed representative offline cases | Intended allow/ask/deny results for role/tool names, ownership, dbt and Altimate-agent prohibitions. Not OpenCode runtime enforcement. |
-| Four new/modified skill validators | Passed | Frontmatter/naming conventions for the two portable skills and two updated Fido skills. |
+| Four new/modified skill validators | Passed | Frontmatter/naming conventions for the two portable skills and two updated project skills. |
 | Local seed Guide structure | Passed with draft warning | Seed is a structurally valid draft, not a verified warehouse description. |
 | Seed `--publish-ready` check | Rejected as intended, exit 1 | Unverified/unapproved seed cannot pass the local publication checklist. |
 | Original-file preservation | All 57 original files retained | No supplied file was silently removed; changes are in the accompanying patch. |
@@ -37,7 +37,7 @@ node --test tools/guides/test/*.test.mjs
 node tools/guides/check.mjs
 
 # Expected to fail for the supplied unverified draft; do not weaken the gate.
-node tools/guides/check.mjs --guide fido-warehouse-orientation --publish-ready
+node tools/guides/check.mjs --guide <guide-id> --publish-ready
 ```
 
 After installing the native dependency, run `node tools/altimate/analyze.mjs self-test` and the real-model acceptance workflow in `docs/setup-altimate.md`.

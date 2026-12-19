@@ -10,7 +10,7 @@ Start with `dlt-find-source`. Then `dlt-create-rest-api-pipeline` → `dlt-debug
 
 ## SQL database
 
-Start with `dlt-find-source`. Then `dlt-create-sql-database-pipeline` → `dlt-debug-pipeline` → `dlt-validate-data`. Harden with `dlt-adjust-table`, `dlt-add-table`. Existing SQL schemas: `ingestion/sources/sql_schema/` (`fido1`, `fido_way`, `gis_service`, `relay`). Clean up throwaway explore scripts after the pipeline works.
+Start with `dlt-find-source`. Then `dlt-create-sql-database-pipeline` → `dlt-debug-pipeline` → `dlt-validate-data`. Harden with `dlt-adjust-table`, `dlt-add-table`. Inspect the existing modules under `ingestion/sources/` before adding a source. Clean up throwaway explore scripts after the pipeline works.
 
 ## Filesystem
 

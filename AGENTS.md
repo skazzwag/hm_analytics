@@ -1,4 +1,4 @@
-# Fido data platform
+# hm_analytics data platform
 
 Stack: dlt ingestion, dbt Core, DuckDB/MotherDuck, Dagster, Partner API reverse ETL. Existing repository descriptions are context, not proof of current warehouse semantics.
 
@@ -28,7 +28,7 @@ No new top-level pipelines/ tree. Root `analysis/` is a **fully Git-ignored pers
 - MotherDuck is the only configured MCP. Use skills plus approved CLIs for dlt/Dagster/dbt/Altimate; do not add other MCP services. Ingestion state is in local dlt working directories or Azure Blob filesystem destination, not MotherDuck system tables. For Azure Container Apps execution use approved Azure CLI logs.
 - Before warehouse SQL read relevant Guides and confirm live catalog objects. Metadata reads are allowed; MCP read queries need approval. No MCP warehouse or Guide writes. Separate approved notebook runtime and dev dbt runner are narrow exceptions, not alternate routes for denied actions.
 - Guides are Git-authored under transformation/guides/ when present. Publication requires a verified project PR/CI implementation; this checkout has no verified Guide CI, so publication is blocked until you supply and verify it. No agent publishes, deletes, changes remote Guide access, runs guides-push or sync.sh. Never invent Guide UUIDs or alter the supplied source/version convention.
-- Outside-project reads and edits require approval through `external_directory: ask`, except for explicitly approved global OpenCode config, agent, command, rule, skill, docs and tools paths. Other external paths, including `service.json`, still require approval or are explicitly denied. Credential files and archives have explicit read denies. These rules do not replace OS isolation.
+- Outside-project reads and edits require approval through `external_directory: ask`, except for the global `opencode.json` file. Other external paths, including `service.json`, still require approval or are explicitly denied. Credential files and archives have explicit read denies. These rules do not replace OS isolation.
 - No force push, production deployment, secret reads or broad credential access. Read restrictions and shell patterns are not OS isolation. Do not use another agent or tool route to bypass these rules.
 - See `.opencode/docs/safety-boundaries.md` for the user/admin actions required beyond configuration.
 

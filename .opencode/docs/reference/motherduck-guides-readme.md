@@ -18,14 +18,12 @@ transformation/guides/
     access/
     odls/
     platform-usage/
-    fido-plus-reports/
   prod_edge/
     overview/
     relays-and-sensors/
   prod_revenue/overview/
   prod_correlation/overview/
   prod_engineering/overview/
-  hub_fido/overview/
   hub_thames/overview/
 ```
 
@@ -50,7 +48,6 @@ Current share URLs (from the org catalog):
 | prod_revenue | `md:_share/prod_revenue/a520297c-05b8-4c65-92f4-3e22a38211a1` |
 | prod_correlation | `md:_share/prod_correlation/6fc7d523-8ae1-4247-ac00-0b40f863dab1` |
 | prod_engineering | `md:_share/prod_engineering/29deedb7-e6df-4fa1-bcdc-26ca0297e23e` |
-| hub_fido | `md:_share/hub_fido/fcf49b5b-8a5b-4270-a33a-5169c9056b4a` |
 | hub_thames | `md:_share/hub_thames/3ca754c3-5d07-49e7-aa1d-3ea2e47c63f4` |
 
 ## Local workflow
@@ -99,7 +96,7 @@ Reconciliation is scoped and fail-safe:
 
 - Only Guides on managed topics (`prod-analytics`, `prod-operations`,
   `prod-edge`, `prod-revenue`, `prod-correlation`, `prod-engineering`,
-  `hub-fido`, `hub-thames`) are ever auto-deleted.
+  `hub-thames`) are ever auto-deleted.
 - Root-topic Guides and Guides on other topics are never deleted; stray
   root Guides are listed in the deploy log for manual review.
 - If the committed UUIDs and the remote listing do not reconcile, nothing

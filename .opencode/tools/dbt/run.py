@@ -22,7 +22,7 @@ COMMANDS = {"parse": ["parse"], "compile": ["compile"], "build": ["build"],
             "test": ["test"], "catalog": ["docs", "generate"]}
 TOKEN_ENV = "MOTHERDUCK_AGENT_DEV_TOKEN"
 TARGET = "agent_dev"
-PROFILE = "fido_agent"
+PROFILE = "data_agent"
 CONFIG_KEYS = {"enabled", "boundary_verified_by_user", "dbt_executable", "database",
                "attachments", "timeout_seconds"}
 EXCLUDED = {"target", "logs", ".git", ".venv", "__pycache__", "guides"}

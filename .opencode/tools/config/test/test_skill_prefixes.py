@@ -13,6 +13,7 @@ PREFIXES = {'altimate', 'dlt', 'dagster', 'dbt', 'marimo', 'motherduck', 'openco
 BASE = ROOT / '.opencode' / 'skills'
 MAPPING = json.loads((ROOT / '.opencode/tools/config/skill-rename-map.json').read_text())['previous_to_current']
 RETAINED = {'altimate-sql-analysis','motherduck-guides','transformation-quality'}
+CURRENT_PROJECT = {'dagster-repo-structure', 'opencode-review'}
 
 
 class SkillPrefixTests(unittest.TestCase):
@@ -21,7 +22,7 @@ class SkillPrefixTests(unittest.TestCase):
         vendors = {'dbt-creating-dbt-models','dbt-debugging-dbt-errors','dbt-testing-dbt-models','dbt-documenting-dbt-models','dbt-migrating-sql-to-dbt','dbt-refactoring-dbt-models','dbt-developing-incremental-models','marimo-pair','dagster-expert'}
         present = folders & vendors
         self.assertEqual(present, vendors, 'All nine upstream skills must be bundled')
-        self.assertEqual(folders, set(MAPPING.values())|present|RETAINED)
+        self.assertEqual(folders, set(MAPPING.values())|present|RETAINED|CURRENT_PROJECT)
         self.assertEqual(len(folders),30+len(present))
         for name in folders:
             self.assertRegex(name, r'^[a-z0-9]+(-[a-z0-9]+)*$')

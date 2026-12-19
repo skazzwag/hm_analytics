@@ -80,7 +80,7 @@ fi
 
 base="${url%/}"
 
-# FIDO adaptation: refuse remote and unauthenticated kernel execution.
+# Project adaptation: refuse remote and unauthenticated kernel execution.
 # For a Windows-hosted notebook, use mirrored networking or an approved
 # localhost tunnel. A remote server warning is not an adequate boundary.
 if [[ ! "$base" =~ ^https?://(localhost|127\.0\.0\.1|\[::1\]):([0-9]{1,5})$ ]]; then

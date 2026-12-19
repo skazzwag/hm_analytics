@@ -40,10 +40,6 @@ YAML: `_{layer_name}.yml` or source-specific names. Every model has YAML in the 
 - Prod schemas: `1_staging` → `dbt_stg`, `2_intermediate` → `dbt_int`, `3_domain` → `dbt_dmn`, `4_presentation` → `dbt_prs`, `5_activation` → `dbt_act`, `6_test` → `dbt_prod`, seeds → `dbt_seed`. Do not manage `elementary` or `dbt_test__audit`.
 - Data marts: `select *` from `prod_analytics` / `dev_analytics` into other DBs; copied YAML uses `acc_` prefix. Never create or delete MotherDuck infrastructure.
 
-## Fido Plus
-
-Sponsors: Microsoft, Meta, Coca Cola Foundation. Key models: `stg_fido_plus_config`, `prs_fido_plus_waypoints`. `config_complete` gates active periods. `override_end_date` is point-in-time. SCD: `qualify row_number() over (partition by waypoint_id, reporting_period_name order by valid_from desc)`.
-
 ## Refactors
 
 Update YAML tests, downstream column refs, data dictionary if still used, and snapshot implications. Investigate test failures via compiled SQL under `target/compiled/` and `dbt_test__audit` — use the approved dev runner or traceable user/CI evidence.

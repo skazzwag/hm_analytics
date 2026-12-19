@@ -55,13 +55,13 @@ class RunnerTests(unittest.TestCase):
     def test_valid_share(self):
         cfg=self.load(attachments=[{'path':'md:_share/prod_analytics/b57bb6cc-f153-49c4-92c6-36f40631858b','alias':'prod_analytics'}])
         profile=guard.make_profile(cfg,'reviewer','task')
-        self.assertTrue(profile['fido_agent']['outputs']['agent_dev']['attach'][0]['read_only'])
+        self.assertTrue(profile['data_agent']['outputs']['agent_dev']['attach'][0]['read_only'])
     def test_duplicate_alias(self):
         item={'path':'md:_share/db/00000000-0000-0000-0000-000000000001','alias':'source'}
         with self.assertRaises(guard.Blocked): self.load(attachments=[item,item])
     def test_token_not_in_profile(self):
         profile=guard.make_profile(self.config,'reviewer','example')
-        self.assertEqual(set(profile['fido_agent']['outputs']),{'agent_dev'})
+        self.assertEqual(set(profile['data_agent']['outputs']),{'agent_dev'})
         self.assertNotIn('token',json.dumps(profile))
     def test_environment_drops_prod(self):
         env=guard.clean_environment(self.config,self.root/'home',{'MOTHERDUCK_AGENT_DEV_TOKEN':'fake-dev','MOTHERDUCK_PROD_TOKEN':'fake-prod','motherduck_token':'fake-prod','AWS_SECRET_ACCESS_KEY':'fake','HOME':'/prod','DBT_TARGET':'prod'})

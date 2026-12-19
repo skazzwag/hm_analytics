@@ -7,7 +7,6 @@ Consolidated Build/Engineer setup (2026-12-19; backup and review local edits fir
 .opencode/agents/reviewer.md
 .opencode/agents/security-reviewer.md
 
-Apply the equivalent removals under ~/.config/opencode/agents/ for the global overlay.
 The replacements are engineer.md, review-glm.md, review-deepseek.md and security-reviewer-mistral-large-4.md; ask.md is updated. Build remains built-in with only a model/permission override in opencode.json.
 
 Historical removal notes follow.
@@ -25,7 +24,6 @@ User-provided npx skills migration (review local changes before deleting):
 .opencode/skills/dagster-expert/ # DO NOT REMOVE: the updated distribution now includes the full skill
 
 New removals (do not copy the replacement ZIP over an old checkout without doing this):
-.opencode/skills/dbt-fido-model/
 tools/altimate/install-skills.mjs
 tools/altimate/test/install-skills.test.mjs
 
@@ -50,9 +48,5 @@ documentation/warehouse-guides/_template/guide.md
 documentation/warehouse-guides/_template/guide.metadata.json
 documentation/warehouse-guides/_template/review.json
 documentation/warehouse-guides/evals.md
-documentation/warehouse-guides/fido-warehouse-orientation/evidence.md
-documentation/warehouse-guides/fido-warehouse-orientation/guide.md
-documentation/warehouse-guides/fido-warehouse-orientation/guide.metadata.json
-documentation/warehouse-guides/fido-warehouse-orientation/review.json
 tools/guides/check.mjs
 tools/guides/test/check.test.mjs

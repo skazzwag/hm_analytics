@@ -12,13 +12,13 @@ Because their implementation permissions are intentionally aligned, choosing Bui
 
 ## 2. Global configuration affects every project
 
-`~/.config/opencode/` supplies global agents, commands, skills, instructions and permission rules. Project configuration does not simply replace all global rules; permission lists can append and merge. The global directory also contains service state such as `service.json`.
+Project agents, commands, skills and rules live in this repository's `.opencode/` directory. The global `~/.config/opencode/` directory now contains OpenCode platform state and generic permissions rather than a duplicate project overlay. Global and project permission rules can still append and merge, and the global directory contains service state such as `service.json`.
 
-**User action:** Decide whether this global Fido-oriented overlay should remain machine-wide. Test from a neutral directory as well as the repository. Inspect merged effective permissions with `opencode debug agents`. Move project-specific instructions back under the repository if other projects should not inherit them.
+**User action:** Keep project-specific definitions in the repository. Test from a neutral directory to confirm that only the intended global platform behaviour remains. Inspect merged effective permissions with `opencode debug agents`.
 
 ## 3. Permission rules and shell patterns are not OS isolation
 
-V2 permission rules are ordered and the last matching rule wins; agent rules append after shared rules. Saved **Allow always** approvals are project-scoped. `external_directory: *` is set to `ask`, restoring the V1 outside-project prompt. Explicit allows are limited to global OpenCode config, agent, command, rule, skill, docs and tools paths; other external paths still ask. Read denies cover absolute and relative `service.json` paths, SSH/cloud credential paths, PEM/key files, Git/package credentials and `.tgz` archives.
+V2 permission rules are ordered and the last matching rule wins; agent rules append after shared rules. Saved **Allow always** approvals are project-scoped. `external_directory: *` is set to `ask`, restoring the V1 outside-project prompt. The only external-directory allow is for the global `opencode.json` file; other external paths still ask. Read denies cover absolute and relative `service.json` paths, SSH/cloud credential paths, PEM/key files, Git/package credentials and `.tgz` archives.
 
 `service.json` is mode 600 and owned by `zak:zak`, but an agent running as `zak` can still read it unless the agent read deny applies. A reviewer reported a plaintext password field; the value was not inspected. The user reported rotating the credential on 2026-12-19, but rotation was not independently verified.
 

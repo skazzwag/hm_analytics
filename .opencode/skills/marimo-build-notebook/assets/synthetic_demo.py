@@ -18,7 +18,7 @@ def _(mo):
     mo.md("""
     # Synthetic Altair acceptance check
 
-    These six rows are invented fixtures, not Fido/MotherDuck observations.
+    These six rows are invented fixtures, not live warehouse observations.
     Use this notebook to test rendering and chart selections before connecting
     a real data source. Metric: synthetic event count; grain: month and series.
     """)

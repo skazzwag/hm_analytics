@@ -18,7 +18,7 @@ The user/admin performs these steps, not an agent inspecting secrets:
 Do not delete or revoke shared production credentials blindly. Coordinate rotation/revocation with CI owners if copies have leaked; removal from the development environment is distinct from disabling CI's credential.
 
 ## 2. Provision and verify a separate dev identity
-An administrator establishes a non-production identity, an owned development database such as agent_dev_fido, and approved read-only source shares. Use the README's share references only after confirming current access and names. Do not grant ownership of production databases just so an agent can build access-layer copies.
+An administrator establishes a non-production identity, an owned development database such as agent_dev_data, and approved read-only source shares. Use the README's share references only after confirming current access and names. Do not grant ownership of production databases just so an agent can build access-layer copies.
 
 Verify the connected identity, owned/writable databases, share access and absence of production/admin privileges. Use administrator permission inspection and disposable non-production fixtures for deny tests; do not attempt destructive writes against production to prove they fail. Read-only source access can still expose sensitive data and incur query cost.
 
