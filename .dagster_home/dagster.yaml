@@ -1,0 +1,101 @@
+# Dagster instance configuration for the local Docker deployment (make serve).
+# Copied into the webserver/daemon images at $DAGSTER_HOME by
+# ingestion/dockerfiles/webserver.Dockerfile.
+#
+# The DAGSTER_POSTGRESQL_* environment variables are injected into the
+# webserver and daemon containers by the shared env anchor in
+# docker-compose.yaml.
+
+scheduler:
+  module: dagster.core.scheduler
+  class: DagsterDaemonScheduler
+
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+
+run_launcher:
+  module: dagster_docker
+  class: DockerRunLauncher
+  config:
+    # Environment variables forwarded from the daemon container into launched
+    # run containers. Only variables present in the daemon's environment can
+    # be listed here.
+    env_vars:
+      - DAGSTER_POSTGRESQL_HOST
+      - DAGSTER_POSTGRESQL_PORT
+      - DAGSTER_POSTGRESQL_USERNAME
+      - DAGSTER_POSTGRESQL_PASSWORD
+      - DAGSTER_POSTGRESQL_DATABASE
+      - PIPELINE_DESTINATION
+      - SOURCES__TMDB__API_KEY
+      - SOURCES__OMDB__BOX_OFFICE__API_KEY
+      - SOURCES__MISTRAL__API_KEY
+      - DESTINATION__MOTHERDUCK__CREDENTIALS
+      - DAGSTER_ENVIRONMENT
+      - DBT_TARGET
+    network: dagster-network
+    container_kwargs:
+      volumes:
+        # Make the docker client accessible to launched containers as well
+        - /var/run/docker.sock:/var/run/docker.sock
+        # Shared filesystem IO manager storage, matching the bind mounts on
+        # the webserver and daemon services
+        - /tmp/io_manager_storage:/tmp/io_manager_storage
+
+python_logs:
+  managed_python_loggers:
+    - dlt
+
+run_storage:
+  module: dagster_postgres.run_storage
+  class: PostgresRunStorage
+  config:
+    postgres_db:
+      hostname:
+        env: DAGSTER_POSTGRESQL_HOST
+      username:
+        env: DAGSTER_POSTGRESQL_USERNAME
+      password:
+        env: DAGSTER_POSTGRESQL_PASSWORD
+      db_name:
+        env: DAGSTER_POSTGRESQL_DATABASE
+      port: 5432
+
+schedule_storage:
+  module: dagster_postgres.schedule_storage
+  class: PostgresScheduleStorage
+  config:
+    postgres_db:
+      hostname:
+        env: DAGSTER_POSTGRESQL_HOST
+      username:
+        env: DAGSTER_POSTGRESQL_USERNAME
+      password:
+        env: DAGSTER_POSTGRESQL_PASSWORD
+      db_name:
+        env: DAGSTER_POSTGRESQL_DATABASE
+      port: 5432
+
+event_log_storage:
+  module: dagster_postgres.event_log
+  class: PostgresEventLogStorage
+  config:
+    postgres_db:
+      hostname:
+        env: DAGSTER_POSTGRESQL_HOST
+      username:
+        env: DAGSTER_POSTGRESQL_USERNAME
+      password:
+        env: DAGSTER_POSTGRESQL_PASSWORD
+      db_name:
+        env: DAGSTER_POSTGRESQL_DATABASE
+      port: 5432
+
+compute_logs:
+  module: dagster.core.storage.local_compute_log_manager
+  class: LocalComputeLogManager
+  config:
+    # Shared by the webserver, daemon, and launched run containers through
+    # the /tmp/io_manager_storage bind mount.
+    base_dir: /tmp/io_manager_storage/compute_logs

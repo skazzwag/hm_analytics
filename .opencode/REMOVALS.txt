@@ -1,0 +1,52 @@
+Consolidated Build/Engineer setup (2026-12-19; backup and review local edits first):
+.opencode/agents/product-owner.md
+.opencode/agents/data-engineer.md
+.opencode/agents/analytics-engineer.md
+.opencode/agents/data-analyst.md
+.opencode/agents/data-architect.md
+.opencode/agents/reviewer.md
+.opencode/agents/security-reviewer.md
+
+The replacements are engineer.md, review-glm.md, review-deepseek.md and security-reviewer-mistral-large-4.md; ask.md is updated. Build remains built-in with only a model/permission override in opencode.json.
+
+Historical removal notes follow.
+
+User-provided npx skills migration (review local changes before deleting):
+.agents/skills/creating-dbt-models/
+.agents/skills/debugging-dbt-errors/
+.agents/skills/testing-dbt-models/
+.agents/skills/documenting-dbt-models/
+.agents/skills/migrating-sql-to-dbt/
+.agents/skills/refactoring-dbt-models/
+.agents/skills/developing-incremental-models/
+.agents/skills/marimo-pair/
+.agents/skills/dagster-expert/   # remove after review: an old stub OR an npx full copy duplicates the canonical .opencode skill
+.opencode/skills/dagster-expert/ # DO NOT REMOVE: the updated distribution now includes the full skill
+
+New removals (do not copy the replacement ZIP over an old checkout without doing this):
+tools/altimate/install-skills.mjs
+tools/altimate/test/install-skills.test.mjs
+
+If previously installed, back up and remove the old unprefixed `.agents/skills/{creating-dbt-models,debugging-dbt-errors,testing-dbt-models,documenting-dbt-models,migrating-sql-to-dbt,refactoring-dbt-models,developing-incremental-models}` directories before installing tool-prefixed skills; otherwise OpenCode discovers duplicates. Keep `.agents/skills/transformation-quality`, `.agents/skills/motherduck-guides` and `.agents/skills/altimate-sql-analysis`.
+
+Historical files removed relative to earlier generated setups. In the superseded setup described below, the coordinator was renamed to product-owner. Do not apply that historical instruction to the current Build/Engineer consolidation or restore product-owner.md.
+
+NEW removal for this release:
+.opencode/agents/data-orchestrator.md
+
+Also remove from earlier installations:
+.opencode/agents/data-plan.md
+
+Review any local edits before deletion; migrate real Guide content, do not discard it.
+Applying the supplied patch handles these removals when the baseline matches.
+
+.opencode/agents/plan.md
+docs/guide-pr-alignment.md
+documentation/warehouse-guides/README.md
+documentation/warehouse-guides/_template/evidence.md
+documentation/warehouse-guides/_template/guide.md
+documentation/warehouse-guides/_template/guide.metadata.json
+documentation/warehouse-guides/_template/review.json
+documentation/warehouse-guides/evals.md
+tools/guides/check.mjs
+tools/guides/test/check.test.mjs
