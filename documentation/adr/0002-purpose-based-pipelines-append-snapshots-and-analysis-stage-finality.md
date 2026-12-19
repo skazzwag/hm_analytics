@@ -9,6 +9,9 @@
 - **Amendment (2026-11-14):** severity/frequency classification moved to warehouse-native
   `prompt_jev` — see ADR 0003 (the "severity/frequency labels retained" aspect of this ADR's
   violence pipeline is superseded).
+- **Amendment (2026-12-19):** the ingestion dataset/schema this ADR refers to as `raw`
+  is renamed `dlt_raw` by ADR 0004; the purpose-based pipeline structure, append-snapshot
+  semantics, and analysis-stage finality stand unchanged.
 - **Plan:** `~/.opencode/plan/2026-11-09-box-office-restructure.md` (v2, revised 2026-11-14)
 
 ## Context

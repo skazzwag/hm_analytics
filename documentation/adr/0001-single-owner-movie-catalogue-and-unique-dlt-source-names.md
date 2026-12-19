@@ -2,6 +2,10 @@
 
 - **Status:** Superseded by ADR 0002 (originally Accepted 2026-11-08)
 - **Date:** 2026-11-08
+- **Amendment (2026-12-19):** the `dataset_name="raw"` aspect of this ADR (Decision:
+  "`dataset_name` remains `raw` for every load") is superseded by ADR 0004 (dataset
+  renamed `dlt_raw`); the single-owner, source-name, and pipeline-name decisions
+  stand as history.
 - **Owner:** data-architect
 - **Implementation owner (when approved):** data-engineer (ingestion); analytics-engineer consulted for dbt/Guide impact
 
