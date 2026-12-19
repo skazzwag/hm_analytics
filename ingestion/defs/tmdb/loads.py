@@ -13,4 +13,5 @@ tmdb_catalogue_pipeline = dlt.pipeline(
     pipeline_name="tmdb_catalogue",
     dataset_name="dlt_raw",
     destination=_DESTINATION,
+    progress="log",
 )

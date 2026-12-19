@@ -15,4 +15,5 @@ violence_gore_summary_pipeline = dlt.pipeline(
     pipeline_name="violence_gore_summary",
     dataset_name="dlt_raw",
     destination=_DESTINATION,
+    progress="log",
 )

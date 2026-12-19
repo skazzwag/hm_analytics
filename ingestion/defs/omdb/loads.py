@@ -13,4 +13,5 @@ box_office_pipeline = dlt.pipeline(
     pipeline_name="box_office",
     dataset_name="dlt_raw",
     destination=_DESTINATION,
+    progress="log",
 )

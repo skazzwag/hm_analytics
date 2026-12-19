@@ -43,6 +43,10 @@ run_launcher:
         # the webserver and daemon services
         - /tmp/io_manager_storage:/tmp/io_manager_storage
 
+python_logs:
+  managed_python_loggers:
+    - dlt
+
 run_storage:
   module: dagster_postgres.run_storage
   class: PostgresRunStorage
@@ -92,6 +96,6 @@ compute_logs:
   module: dagster.core.storage.local_compute_log_manager
   class: LocalComputeLogManager
   config:
-    # Matches the .dagster_home/blob_storage_data/logs bind mount on the
-    # webserver and daemon services, so logs persist on the host.
-    base_dir: /opt/dagster/logs
+    # Shared by the webserver, daemon, and launched run containers through
+    # the /tmp/io_manager_storage bind mount.
+    base_dir: /tmp/io_manager_storage/compute_logs
