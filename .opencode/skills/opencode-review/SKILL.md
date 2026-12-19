@@ -17,6 +17,8 @@ description: 'OpenCode workflow: Coordinate or perform independent GLM, DeepSeek
 
 ## Independent reviewer
 
+Access precondition: confirm that read/glob tools can access the repo `.opencode/opencode.json`, the global `opencode.json` when present, and at least one agent definition. If those reads fail, return an explicit **access-blocked** report immediately; never substitute an acknowledgement or empty result for a review. Backup comparison is optional: if backup access is blocked, record that limitation and continue inspecting current source. Do not claim any criterion passed without current-source evidence.
+
 Load the rules and skills relevant to the change. Inspect source status/diff and identify the exact revision/digest. Challenge assumptions, tests, runtime scope, security and Guide accuracy. Inspect project code before executing it; source-read-only does not mean tests or builds are side-effect free.
 
 Review focus:

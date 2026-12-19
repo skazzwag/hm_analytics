@@ -8,7 +8,7 @@ This repository uses four primary agents and three review-only subagents. Skills
 |---|---|---|
 | **Build** | `mistral/mistral-5-nano` | Default quick implementation and local analysis. Full access to applicable instructions, rules and skills. No subagent launching or automatic independent review. |
 | **Engineer** | `mistral/mistral-5-flash` | Complex or tracked data-platform work. The same standard permissions as Build, plus review coordination. |
-| **Plan** | Session default | Read-only investigation and implementation planning. |
+| **Plan** | Session default | Read-only project investigation/planning, read-only Git commands, and writes only under `~/.opencode/plan/**`. |
 | **Ask** | `mistral/zai-glm-5-3#high` | Read-only codebase and warehouse Q&A. |
 
 Build and Engineer intentionally share implementation permissions. Agent choice is a workflow convention, not a security boundary; use PR/CI controls for mandatory review.

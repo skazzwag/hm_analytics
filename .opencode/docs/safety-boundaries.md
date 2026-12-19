@@ -6,7 +6,7 @@ This document separates configuration guardrails from controls that require user
 
 Build (Mistral 5 Nano) is the quick path and cannot launch subagents. Engineer (Mistral 5 Flash) has the same standard edit, shell, read, web, MCP and question permissions, plus permission to launch the three reviewers. Engineer is intended for complex or tracked work and coordinates independent reviews.
 
-Because their implementation permissions are intentionally aligned, choosing Build can bypass Engineer's review **workflow**. Prompts and agent names cannot enforce mandatory review. Build's shared edit-ask permission also means the `analysis/**` notebook convention is not an edit boundary.
+Because their implementation permissions are intentionally aligned, choosing Build can bypass Engineer's review **workflow**. Prompts and agent names cannot enforce mandatory review. Build's shared edit-ask permission also means the `analysis/**` notebook convention is not an edit boundary. Plan is read-only for project/source files, permits read-only Git commands and writes only under `~/.opencode/plan/**`; Ask denies edit, shell, execute and subagent actions.
 
 **User action:** Use Engineer for complex or tracked changes. Enforce mandatory correctness or security review through protected branches, CODEOWNERS, PR rules and CI. Require human security review for high-risk changes. Treat every Build result without a review as explicitly unreviewed.
 
@@ -18,13 +18,13 @@ Because their implementation permissions are intentionally aligned, choosing Bui
 
 ## 3. Permission rules and shell patterns are not OS isolation
 
-V2 permission rules are ordered and the last matching rule wins; agent rules append after shared rules. Saved **Allow always** approvals are project-scoped. `external_directory: *` is set to `ask`, restoring the V1 outside-project prompt, with a narrow allow for approved global OpenCode rule paths. Read denies cover `service.json`, SSH/cloud credential paths, key/credential files and `.tgz` archives.
+V2 permission rules are ordered and the last matching rule wins; agent rules append after shared rules. Saved **Allow always** approvals are project-scoped. `external_directory: *` is set to `ask`, restoring the V1 outside-project prompt. Explicit allows are limited to global OpenCode config, agent, command, rule, skill, docs and tools paths; other external paths still ask. Read denies cover absolute and relative `service.json` paths, SSH/cloud credential paths, PEM/key files, Git/package credentials and `.tgz` archives.
 
-`service.json` is already mode 600 and owned by `zak:zak`, but an agent running as `zak` can still read it unless the agent read deny applies. A reviewer reported a plaintext password field; the value was not inspected during this consolidation.
+`service.json` is mode 600 and owned by `zak:zak`, but an agent running as `zak` can still read it unless the agent read deny applies. A reviewer reported a plaintext password field; the value was not inspected. The user reported rotating the credential on 2026-12-19, but rotation was not independently verified.
 
-Shell commands run with the host user's filesystem, process and network authority, and command scanning is best effort. Broad content-reading allows such as `head*` or `grep*` could bypass read denies—for example, `head .env`—so those allows were removed. Remaining test/formatter allowances can still read project data. Code Mode `execute` is approval-gated for Build/Engineer and denied for Plan, Ask and reviewers. Automation routes require separate review.
+Shell commands run with the host user's filesystem, process and network authority, and command scanning is best effort. Broad content-reading allows such as `head*` or `grep*` could bypass read denies—for example, `head .env`—so those allows were removed. Remaining test/formatter and read-only Git allowances can still read project data. Code Mode `execute` is approval-gated for Build/Engineer and denied for Plan, Ask and reviewers. Automation routes require separate review.
 
-**User action:** Rotate/revoke the reported `service.json` credential through its owning service and move it to a protected store where possible; do not rely on `chmod 600` to block an agent running as the same user. Review shared, global, project and agent rules together, including saved approvals. Avoid blanket shell approval and OpenCode auto-approve for runtime work. Inspect compound commands, scanner warnings, Code Mode and automation routes. Use a dedicated OS account, container or VM with only required credentials mounted when strong isolation is needed. Restore temporary config-edit approvals to their original denies after maintenance.
+**User action:** Keep the rotated `service.json` credential in a protected store and verify that old authenticated sessions were signed out; do not rely on `chmod 600` to block an agent running as the same user. Review shared, global, project and agent rules together, including saved approvals. Avoid blanket shell approval and OpenCode auto-approve for runtime work. Inspect compound commands, scanner warnings, Code Mode and automation routes. Use a dedicated OS account, container or VM with only required credentials mounted when strong isolation is needed. Restore temporary config-edit approvals to their original denies after maintenance.
 
 ## 4. Production identity and credential removal require verification
 
@@ -34,7 +34,7 @@ Production credentials belong only in protected CI. A development identity must 
 
 ## 5. The dbt runner is an accident guardrail, not a sandbox
 
-The shared runner rule is a default deny. Build, Engineer, `review-glm` and `review-deepseek` have agent-specific `ask` exceptions so they may request the runner after user verification; other agents remain denied. `security-reviewer-mistral-large-4` is static-only and has no runner exception. The policy file remains unchanged and disabled until the user supplies an absolute `DBT_AGENT_CONFIG` policy and a user-managed `MOTHERDUCK_AGENT_DEV_TOKEN`.
+The shared runner rule is a default deny. Build, Engineer, `review-glm` and `review-deepseek` have agent-specific `ask` exceptions so they may request the runner after user verification; other agents remain denied. `security-reviewer-mistral-large-4` is static-only and has no runner exception. The layout-specific patterns `python .opencode/tools/dbt/run.py*` and `python tools/dbt/run.py*` are intentional: V2 `*` matches `/`, and exact-string regression tests pin the default deny and named-role ask effects for both layouts. The policy file remains unchanged and disabled until the user supplies an absolute `DBT_AGENT_CONFIG` policy and a user-managed `MOTHERDUCK_AGENT_DEV_TOKEN`.
 
 Enabled and boundary-verified flags are acknowledgements, not live proof of safe grants. dbt macros, Python models, packages, hooks, network calls and filesystem access can still execute project code. Compile and test can query or write.
 
@@ -77,3 +77,9 @@ Reviewers cannot edit source. Only `review-glm` and `review-deepseek` may reques
 OpenCode configuration is code and security policy. Temporary backup directories are not durable backups, and Git ignore does not protect global configuration or service state.
 
 **User action:** Keep a durable, access-controlled backup of repo and global configuration before maintenance. Record the source revision and restored permission state. Test recovery and agent discovery after restores; never restore credentials or secret-bearing service state into an untrusted environment.
+
+## 12. Review access and evidence quality need explicit preconditions
+
+A review is complete only when the reviewer actually inspects the current source. Permission prompts, denied shell commands and interrupted sessions can limit coverage; an acknowledgement or empty glob result is not a review.
+
+**User action:** Before dispatch, confirm that reviewers can read the repo config, global config and at least one agent definition. Require an immediate explicit access-blocked report when those reads fail. Treat backup comparison as optional evidence: if backup access is blocked, record that limitation and continue reviewing current source rather than returning an empty report. Coordinators should wait for reports without polling or sending acknowledgement requests that curtail the review. Any targeted recheck needs fresh approval and a new source digest.

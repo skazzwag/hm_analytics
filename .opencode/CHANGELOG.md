@@ -1,3 +1,9 @@
+# Changes — review-comment hardening (2026-12-19)
+
+- Made Plan read-only for project/source files while preserving read-only Git commands and the official plan-file exception.
+- Narrowed external-directory allows, added absolute service and additional credential denies, and pinned exact runner-command effects for both layouts.
+- Removed generated Python cache artifacts, added watcher ignores, and added a reviewer read-access precondition for complete evidence gathering.
+
 # Changes — consolidated Build/Engineer agents (2026-12-19)
 
 - Replaced implementation specialist roles with quick Build and complex/tracked Engineer primary agents, retaining Plan and Ask.

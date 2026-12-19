@@ -304,6 +304,23 @@ def test_safety_permissions_are_preserved() -> None:
     assert effect_for(shared, "read", "service.json") == "deny"
     assert effect_for(shared, "read", "/home/zak/.ssh/id_rsa") == "deny"
     assert effect_for(shared, "read", ".opencode.tgz") == "deny"
+    for resource in [
+        "key.pem",
+        "id_rsa",
+        "id_ed25519",
+        ".git-credentials",
+        ".npmrc",
+        ".pypirc",
+        "/home/zak/.config/gcloud/credentials.db",
+        "/home/zak/.config/opencode/service.json",
+    ]:
+        assert effect_for(shared, "read", resource) == "deny", resource
+    assert (
+        effect_for(
+            shared, "external_directory", "/home/zak/.config/opencode/service.json"
+        )
+        == "ask"
+    )
     assert effect_for(shared, "external_directory", "/home/zak/.ssh/id_rsa") == "ask"
     assert (
         effect_for(
@@ -320,12 +337,14 @@ def test_safety_permissions_are_preserved() -> None:
     assert effect_for(shared, "shell", "git push --force") == "deny"
     assert effect_for(shared, "shell", "make guides-push") == "deny"
     assert effect_for(shared, "edit", ".opencode/opencode.json") == "deny"
+    assert effect_for(shared, "edit", "opencode.json") == "deny"
     assert effect_for(shared, "edit", "AGENTS.md") == "deny"
 
     agents = cast(JsonObject, config["agents"])
     build_rules = permission_rules(config, cast(JsonObject, agents["build"]))
     engineer_rules = permission_rules(config, load_agent("engineer"))
     runner = "python .opencode/tools/dbt/run.py compile --actor implementer --session demo --select example"
+    assert effect_for(shared, "shell", runner) == "deny"
     assert effect_for(build_rules, "shell", runner) == "ask"
     assert effect_for(engineer_rules, "shell", runner) == "ask"
     for agent_id in ["review-glm", "review-deepseek"]:
@@ -347,6 +366,26 @@ def test_safety_permissions_are_preserved() -> None:
     )
     plan_rules = permission_rules(config, cast(JsonObject, agents["plan"]))
     assert effect_for(plan_rules, "execute", "*") == "deny"
+    assert effect_for(plan_rules, "shell", "git status") == "allow"
+    assert effect_for(plan_rules, "shell", "git diff --stat") == "allow"
+    assert effect_for(plan_rules, "shell", "uv run pytest -q") == "deny"
+    assert effect_for(plan_rules, "shell", runner) == "deny"
+    assert effect_for(plan_rules, "edit", "ingestion/example.py") == "deny"
+    assert (
+        effect_for(plan_rules, "edit", "/home/zak/.opencode/plan/example.md") == "allow"
+    )
+    assert (
+        effect_for(
+            plan_rules, "external_directory", "/home/zak/.opencode/plan/example.md"
+        )
+        == "allow"
+    )
+    assert (
+        effect_for(plan_rules, "external_directory", "/home/zak/.ssh/id_rsa") == "ask"
+    )
+    ask_rules = permission_rules(config, load_agent("ask"))
+    assert effect_for(ask_rules, "shell", "git status") == "deny"
+    assert effect_for(ask_rules, "shell", runner) == "deny"
 
     policy = load_json(
         ROOT / ".opencode" / "tools" / "dbt" / "agent-policy.example.json"
