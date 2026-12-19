@@ -27,6 +27,13 @@ run_launcher:
       - DAGSTER_POSTGRESQL_USERNAME
       - DAGSTER_POSTGRESQL_PASSWORD
       - DAGSTER_POSTGRESQL_DATABASE
+      - PIPELINE_DESTINATION
+      - SOURCES__TMDB__API_KEY
+      - SOURCES__OMDB__BOX_OFFICE__API_KEY
+      - SOURCES__MISTRAL__API_KEY
+      - DESTINATION__MOTHERDUCK__CREDENTIALS
+      - DAGSTER_ENVIRONMENT
+      - DBT_TARGET
     network: dagster-network
     container_kwargs:
       volumes:

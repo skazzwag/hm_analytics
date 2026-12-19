@@ -6,7 +6,7 @@ import dlt
 
 from ingestion.sources.api.omdb.main import box_office_source
 
-_DESTINATION = os.getenv("PIPELINE_DESTINATION", "duckdb")
+_DESTINATION = os.getenv("PIPELINE_DESTINATION") or "duckdb"
 
 box_office_load_source = box_office_source()
 box_office_pipeline = dlt.pipeline(

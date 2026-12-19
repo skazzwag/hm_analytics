@@ -8,7 +8,7 @@ from ingestion.sources.api.violence_gore_summary.main import (
     violence_gore_summary_source,
 )
 
-_DESTINATION = os.getenv("PIPELINE_DESTINATION", "duckdb")
+_DESTINATION = os.getenv("PIPELINE_DESTINATION") or "duckdb"
 
 violence_gore_summary_load_source = violence_gore_summary_source()
 violence_gore_summary_pipeline = dlt.pipeline(

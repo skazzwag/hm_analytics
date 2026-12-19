@@ -14,6 +14,9 @@ COPY ingestion ./ingestion
 COPY transformation ./transformation
 COPY pyproject.toml uv.lock ./
 
+ENV PATH="/opt/dagster/app/.venv/bin:$PATH"
+ENV PYTHONPATH="/opt/dagster/app:$PYTHONPATH"
+
 RUN uv sync --no-dev --group dagster --group dbt --no-cache
 
 # Dagster recommend generating the manifest at build time to avoid the
