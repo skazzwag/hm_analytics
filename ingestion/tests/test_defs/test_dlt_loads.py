@@ -53,3 +53,18 @@ def test_violence_gore_summary_load_exposes_source_and_pipeline() -> None:
     module = importlib.import_module("ingestion.defs.violence_gore_summary.loads")
     assert module.violence_gore_summary_load_source is not None
     assert module.violence_gore_summary_pipeline is not None
+
+
+def test_all_pipelines_target_dlt_raw_dataset() -> None:
+    """All three dlt pipelines must target the ``dlt_raw`` dataset."""
+
+    pipelines = [
+        _import_loads("ingestion.defs.tmdb.loads").tmdb_catalogue_pipeline,
+        importlib.import_module("ingestion.defs.omdb.loads").box_office_pipeline,
+        importlib.import_module(
+            "ingestion.defs.violence_gore_summary.loads"
+        ).violence_gore_summary_pipeline,
+    ]
+
+    dataset_names = {pipeline.dataset_name for pipeline in pipelines}
+    assert dataset_names == {"dlt_raw"}

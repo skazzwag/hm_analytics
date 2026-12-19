@@ -39,8 +39,8 @@ destination at runtime.
 
 `box_office` and `violence_gore_summary` read `movie_catalogue` from the
 destination at runtime, so the `tmdb_catalogue` load must run first. In
-Dagster this ordering is enforced by asset dependencies (`raw/box_office_snapshots`
-and `raw/violence_gore_summary` depend on `raw/movie_catalogue`), which also
+Dagster this ordering is enforced by asset dependencies (`dlt_raw/box_office_snapshots`
+and `dlt_raw/violence_gore_summary` depend on `dlt_raw/movie_catalogue`), which also
 orders the assets within `box_office_ingestion_job` and
 `violence_gore_summary_ingestion_job`; trigger
 `tmdb_catalogue_ingestion_job` first when loading a fresh warehouse.

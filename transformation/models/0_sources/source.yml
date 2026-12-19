@@ -3,13 +3,13 @@ version: 2
 sources:
   - name: horror_movies
     description: >
-      Raw horror-movie data loaded by dlt into the `raw` schema of the
+      Raw horror-movie data loaded by dlt into the `dlt_raw` schema of the
       `horror_movies` database. Populated by the purpose-based ingestion
       pipelines: tmdb_catalogue (static catalogue), box_office (append
       snapshots from OMDb), and violence_gore_summary (Mistral web-search
       analysis).
     database: horror_movies
-    schema: raw
+    schema: dlt_raw
     tables:
       - name: movie_catalogue
         description: >

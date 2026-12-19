@@ -11,6 +11,6 @@ _DESTINATION = os.getenv("PIPELINE_DESTINATION", "duckdb")
 box_office_load_source = box_office_source()
 box_office_pipeline = dlt.pipeline(
     pipeline_name="box_office",
-    dataset_name="raw",
+    dataset_name="dlt_raw",
     destination=_DESTINATION,
 )

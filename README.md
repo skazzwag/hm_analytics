@@ -113,8 +113,8 @@ one Mistral Conversations API request (with the `web_search` tool) per movie.
 > **Run order on a fresh warehouse:** `movie_catalogue` is written only by the
 > `tmdb_catalogue` pipeline. The `box_office` and `violence_gore_summary`
 > pipelines read it at runtime, so run the catalogue load first (in Dagster,
-> `raw/box_office_snapshots` and `raw/violence_gore_summary` declare a
-> dependency on `raw/movie_catalogue`, which enforces this ordering).
+> `dlt_raw/box_office_snapshots` and `dlt_raw/violence_gore_summary` declare a
+> dependency on `dlt_raw/movie_catalogue`, which enforces this ordering).
 
 ### Request cost per run
 
@@ -133,7 +133,7 @@ full catalogue on every run, so it is triggered manually to stay within the
 
 ## Data Tables
 
-All tables sit in the `raw` schema. The catalogue uses merge disposition
+All tables sit in the `dlt_raw` schema. The catalogue uses merge disposition
 (upsert); the snapshot and analysis tables use append (one row per movie per
 run), enabling time-series analysis.
 
@@ -141,7 +141,7 @@ run), enabling time-series analysis.
 
 API: `https://api.themoviedb.org/3` · Horror genre ID: 27 · Rate limit: ~4 req/sec
 
-#### `raw.movie_catalogue`
+#### `dlt_raw.movie_catalogue`
 
 One row per horror movie. Static fields from the discover endpoint.
 
@@ -167,7 +167,7 @@ API: `http://www.omdbapi.com/` · Lookup: by title + release year · Rate limit:
 
 Movies not found on OMDb are silently skipped. A full-catalogue run consumes roughly the entire daily free-tier quota — plan runs accordingly.
 
-#### `raw.box_office_snapshots`
+#### `dlt_raw.box_office_snapshots`
 
 One row per matched movie per pipeline run. Aggregated review scores and box-office values, appended as timestamped snapshots.
 
@@ -189,7 +189,7 @@ One row per matched movie per pipeline run. Aggregated review scores and box-off
 
 API: `https://api.mistral.ai/v1` · Conversations API with the `web_search` tool · One conversation per movie
 
-#### `raw.violence_gore_summary`
+#### `dlt_raw.violence_gore_summary`
 
 One row per movie per pipeline run. Concise violence/gore summary generated via web search.
 
@@ -203,7 +203,7 @@ One row per movie per pipeline run. Concise violence/gore summary generated via 
 | `citations` | list | Web-search citations (also exploded into the child table) |
 | `scraped_at` | timestamp | UTC timestamp of the pipeline run |
 
-#### `raw.violence_gore_summary__citations`
+#### `dlt_raw.violence_gore_summary__citations`
 
 Child table with the web-search citations backing each summary row.
 

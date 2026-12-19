@@ -11,6 +11,6 @@ _DESTINATION = os.getenv("PIPELINE_DESTINATION", "duckdb")
 tmdb_catalogue_load_source = tmdb_catalogue_source()
 tmdb_catalogue_pipeline = dlt.pipeline(
     pipeline_name="tmdb_catalogue",
-    dataset_name="raw",
+    dataset_name="dlt_raw",
     destination=_DESTINATION,
 )

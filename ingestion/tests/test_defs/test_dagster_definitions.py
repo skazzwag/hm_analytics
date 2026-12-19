@@ -36,11 +36,11 @@ REFRESH_JOB_NAMES = {
     "violence_gore_summary_refresh_job",
 }
 
-# The three unique raw asset keys.
-RAW_ASSET_KEYS = {
-    "raw/movie_catalogue",
-    "raw/box_office_snapshots",
-    "raw/violence_gore_summary",
+# The three unique dlt_raw asset keys.
+DLT_RAW_ASSET_KEYS = {
+    "dlt_raw/movie_catalogue",
+    "dlt_raw/box_office_snapshots",
+    "dlt_raw/violence_gore_summary",
 }
 
 
@@ -129,8 +129,8 @@ def test_refresh_jobs_carry_write_disposition_tag() -> None:
         assert WRITE_DISPOSITION_TAG not in job.tags
 
 
-def test_raw_asset_keys_are_unique_and_complete() -> None:
-    """The dlt loads must expose exactly the three unique raw asset keys."""
+def test_dlt_raw_asset_keys_are_unique_and_complete() -> None:
+    """The dlt loads must expose exactly the three unique dlt_raw asset keys."""
 
     definitions_obj = _load_definitions()
 
@@ -139,14 +139,14 @@ def test_raw_asset_keys_are_unique_and_complete() -> None:
         for asset in definitions_obj.assets
         for spec in asset.specs
     }
-    assert RAW_ASSET_KEYS <= asset_keys
-    raw_count = sum(
+    assert DLT_RAW_ASSET_KEYS <= asset_keys
+    dlt_raw_count = sum(
         1
         for asset in definitions_obj.assets
         for spec in asset.specs
-        if spec.key.to_user_string() in RAW_ASSET_KEYS
+        if spec.key.to_user_string() in DLT_RAW_ASSET_KEYS
     )
-    assert raw_count == len(RAW_ASSET_KEYS)
+    assert dlt_raw_count == len(DLT_RAW_ASSET_KEYS)
 
 
 def test_box_office_snapshots_resource_is_append_with_snapshot_key() -> None:
@@ -159,22 +159,22 @@ def test_box_office_snapshots_resource_is_append_with_snapshot_key() -> None:
     assert list(resource._hints.get("primary_key")) == ["imdb_id", "scraped_at"]
 
 
-def test_raw_asset_keys_exact_set() -> None:
-    """No raw/* asset may exist beyond the three pipeline outputs."""
+def test_dlt_raw_asset_keys_exact_set() -> None:
+    """No dlt_raw/* asset may exist beyond the three pipeline outputs."""
 
     definitions_obj = _load_definitions()
 
-    raw_asset_keys = {
+    dlt_raw_asset_keys = {
         spec.key.to_user_string()
         for asset in definitions_obj.assets
         for spec in asset.specs
-        if spec.key.to_user_string().startswith("raw/")
+        if spec.key.to_user_string().startswith("dlt_raw/")
     }
-    assert raw_asset_keys == RAW_ASSET_KEYS
+    assert dlt_raw_asset_keys == DLT_RAW_ASSET_KEYS
 
 
 def test_runtime_readers_depend_on_movie_catalogue() -> None:
-    """box_office and violence_gore_summary loads must depend on raw/movie_catalogue."""
+    """box_office and violence_gore_summary loads must depend on dlt_raw/movie_catalogue."""
 
     definitions_obj = _load_definitions()
 
@@ -185,5 +185,5 @@ def test_runtime_readers_depend_on_movie_catalogue() -> None:
                 dep.asset_key.to_user_string() for dep in spec.deps
             }
 
-    assert "raw/movie_catalogue" in deps_by_asset["raw/box_office_snapshots"]
-    assert "raw/movie_catalogue" in deps_by_asset["raw/violence_gore_summary"]
+    assert "dlt_raw/movie_catalogue" in deps_by_asset["dlt_raw/box_office_snapshots"]
+    assert "dlt_raw/movie_catalogue" in deps_by_asset["dlt_raw/violence_gore_summary"]

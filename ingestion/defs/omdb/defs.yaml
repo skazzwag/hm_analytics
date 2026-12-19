@@ -7,4 +7,4 @@ attributes:
       translation:
         group_name: "box_office"
         deps:
-          - "raw/movie_catalogue"
+          - "dlt_raw/movie_catalogue"
